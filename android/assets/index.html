@@ -242,6 +242,21 @@ body{margin:0;padding:0;min-height:100dvh;background:var(--hatch-widget-bg);font
 .pb-expandicons{width:100%;border:0;background:transparent;color:var(--hatch-widget-accent);font-size:15px;font-weight:800;padding:8px;cursor:pointer}
 .pb-expandicons .arrow{display:inline-block;font-size:20px;line-height:1;vertical-align:-3px;margin-right:4px;transition:transform .3s}
 .pb-expandicons.open .arrow{transform:rotate(180deg)}
+
+.pb-chip{height:clamp(76px,21vw,86px);border-radius:16px;gap:4px}
+.pb-chip .pb-picon{width:40px;height:40px;border-radius:12px}
+.pb-chip .pb-lettericon{width:40px;height:40px;border-radius:12px;font-size:20px}
+.pb-chip .nm{font-size:clamp(13px,3.8vw,15px)}
+#pbTopBar .pb-toprow{margin-bottom:6px}
+.pb-body{padding-top:6px}
+@media (max-width:359px){.pb-chip{height:72px}.pb-chip .pb-picon,.pb-chip .pb-lettericon{width:36px;height:36px}}
+@media (min-width:431px){.pb-chip{height:88px}}
+
+.pb-iconmanage{grid-template-columns:repeat(5,minmax(0,1fr))}
+.pb-iconcell{min-width:0;overflow:hidden}
+.pb-iconcell span{width:100%;text-align:center}
+.pb-phone{overflow-x:clip}
+.pb-body{overflow-x:clip}
 </style>
 <div class="pb">
  <div class="pb-phone">
@@ -271,7 +286,21 @@ window.hatchWidget={
 </script>
 <script>
 (function(){
-var defaults={view:'list',selectedId:null,idx:0,projects:[]};
+var defaults={view:'list',selectedId:null,idx:0,projects:[
+ {id:'p1',sample:true,name:'邮箱示例',cat:'邮箱',icon:'mail',note:'',logins:[
+   {id:'l1',name:'example@mail.com',custom:[],boxes:[
+     {id:'b1',title:['登录密码'],method:['密码登录'],account:['example@mail.com'],password:['示例密码123'],url:['https://mail.example.com'],remark:['主邮箱']},
+     {id:'b2',title:['通行密钥'],method:['通行密钥'],account:['example@mail.com'],password:[],url:[],remark:['通行密钥存在手机里']}
+   ]}]},
+ {id:'p2',sample:true,name:'软件示例',cat:'软件',icon:'phone',note:'',logins:[
+   {id:'l3',name:'138****0000',custom:[],boxes:[
+     {id:'b3',title:['短信登录'],method:['手机验证码'],account:['138****0000'],password:[],url:[],remark:['短信登录']}
+   ]}]},
+ {id:'p3',sample:true,name:'网页示例',cat:'网页',icon:'globe',note:'',logins:[
+   {id:'l4',name:'myname',custom:[],boxes:[
+     {id:'b4',title:['登录密码','交易密码'],method:['账号密码','二级密码'],account:['myname'],password:['web-example','trade-example'],url:['https://example.com/login'],remark:['电脑和手机都能登','第二个密码这样加在同一个方框里']}
+   ]}]}
+]};
 var state=(window.hatchWidget&&window.hatchWidget.getState)?window.hatchWidget.getState(defaults):defaults;
 if(typeof state.idx!=='number')state.idx=0;
 var query='',shown={},expanded={},editingProjectIndex=null,editingLoginIndex=null;
