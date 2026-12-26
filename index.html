@@ -1190,9 +1190,16 @@ async function readArchiveText(text,password){
    var key=await deriveKey(b64dec(box.salt),password);
    plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64dec(box.iv)},key,b64dec(box.data));
   }catch(e){
-   if(box.mode==='aes2')throw new Error('wrong password');
-   var key2=await deriveKey(b64dec(box.salt));
-   plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64dec(box.iv)},key2,b64dec(box.data));
+   if(box.mode==='aes2'){
+    var legacy=['[object PointerEvent]','[object MouseEvent]','[object Event]'];
+    for(var li=0;li<legacy.length&&!plain;li++){
+     try{var lk=await deriveKey(b64dec(box.salt),legacy[li]);plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64dec(box.iv)},lk,b64dec(box.data));}catch(e2){}
+    }
+    if(!plain)throw new Error('wrong password');
+   }else{
+    var key2=await deriveKey(b64dec(box.salt));
+    plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64dec(box.iv)},key2,b64dec(box.data));
+   }
   }
  }else{
   var data=b64dec(box.data),keyBytes=new TextEncoder().encode(password||APP_SECRET);
@@ -1251,7 +1258,7 @@ async function nativeShare(blob,name,mime,title){
  return false;
 }
 async function downloadArchive(presetPw){
- var pw=presetPw;
+ var pw=(typeof presetPw==='string')?presetPw:undefined;
  if(pw===undefined){
   if(state.archivePwEnabled===false)pw=null;
   else if(state.archivePassword)pw=state.archivePassword;
@@ -1530,7 +1537,7 @@ function renderSettings(){
  content.querySelectorAll('[data-lang]').forEach(function(b){
   b.onclick=function(){state.lang=b.dataset.lang;save();render();};
  });
- document.getElementById('setSave').onclick=downloadArchive;
+ document.getElementById('setSave').onclick=function(){downloadArchive();};
  document.getElementById('archivePwToggle').onclick=function(){
   state.archivePwEnabled=(state.archivePwEnabled===false)?true:false;
   save();render();
