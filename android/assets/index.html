@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>我的密码本 · 网页样板</title>
+<style>
+:root{
+ --hatch-widget-bg:#f3f4f6;
+ --hatch-widget-surface:#ffffff;
+ --hatch-widget-surface-muted:#f1f2f6;
+ --hatch-widget-text:#14141c;
+ --hatch-widget-muted:#6b7280;
+ --hatch-widget-border:#e3e5ec;
+ --hatch-widget-accent:#7c5cff;
+ --hatch-widget-on-accent:#ffffff;
+ --hatch-widget-focus:#7c5cff;
+ --hatch-widget-shadow:rgba(20,20,40,.14);
+}
+*{box-sizing:border-box}
+body{margin:0;padding:0;min-height:100dvh;background:var(--hatch-widget-bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+.pb-chip,.pb-item{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+@media (min-width:601px){body{padding:18px 12px}}
+</style>
+</head>
+<body>
+<style>
+.pb{box-sizing:border-box;font-family:inherit;color:var(--hatch-widget-text);padding:6px}
+.pb *{box-sizing:border-box}
+.pb-phone{position:relative;max-width:360px;margin:0 auto;border:2px solid var(--hatch-widget-border);border-radius:28px;overflow:hidden;background:var(--hatch-widget-surface);box-shadow:0 8px 24px var(--hatch-widget-shadow)}
+.pb-head{padding:14px 16px;background:linear-gradient(135deg,#7c5cff,#ff8fb3);color:#fff}
+.pb-head h2{margin:0;font-size:22px}.pb-head p{margin:4px 0 0;font-size:13px;opacity:.92}
+.pb-btn{border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;background:var(--hatch-widget-accent);color:var(--hatch-widget-on-accent)}
+.pb-btn2{border:1px solid var(--hatch-widget-border);border-radius:12px;padding:9px 12px;font:inherit;cursor:pointer;background:var(--hatch-widget-surface);color:var(--hatch-widget-text)}
+.pb-fab{position:absolute;right:18px;bottom:18px;width:62px;height:62px;border:3px solid var(--hatch-widget-surface);border-radius:50%;background:linear-gradient(145deg,#8b6cff,#ff7fae);color:#fff;font-family:Arial,sans-serif;font-size:40px;font-weight:300;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 12px 26px rgba(139,108,255,.45),0 3px 8px rgba(0,0,0,.18);z-index:5;padding:0}
+.pb-fab:active{transform:scale(.94)}
+.pb-body{padding:14px 14px 96px;min-height:450px}
+.pb-input,.pb-select,.pb-textarea{width:100%;padding:11px;border:1px solid var(--hatch-widget-border);border-radius:12px;background:var(--hatch-widget-surface);color:var(--hatch-widget-text);font:inherit;margin:0 0 12px}
+.pb-label{font-size:13px;font-weight:700;color:var(--hatch-widget-muted)}
+.pb-toprow{display:flex;gap:8px;align-items:stretch;margin-top:30px;margin-bottom:10px}
+.pb-strip{flex:1;min-width:0;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+.pb-addproject{flex:0 0 50px;border:1.5px dashed var(--hatch-widget-border);border-radius:12px;background:var(--hatch-widget-surface);color:#38bdf8;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.pb-strip::-webkit-scrollbar{display:none}
+.pb-chip{touch-action:none;flex:0 0 31%;height:52px;border-radius:12px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;border:1px solid var(--hatch-widget-border);background:var(--hatch-widget-surface-muted);color:var(--hatch-widget-text);user-select:none;-webkit-user-select:none}
+.pb-chip.on{border-color:transparent;color:#fff;background:linear-gradient(90deg,#7c5cff,#ff8fb3);box-shadow:0 8px 18px rgba(124,92,255,.28)}
+.pb-chip .ic{font-size:20px;line-height:1.1;flex:none}
+.pb-chip .nm{font-weight:900;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pb-chip .sb{font-size:11px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-item{width:100%;height:48px;border:1px solid var(--hatch-widget-border);border-radius:12px;background:var(--hatch-widget-surface-muted);display:flex;align-items:center;gap:8px;padding:0 12px;margin:0 0 8px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.pb-item .t{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-chev{flex:none;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1;color:var(--hatch-widget-muted);transition:transform .18s}
+.pb-item{touch-action:none}
+.pb-chev{transition:transform .25s,background .25s,color .25s,width .25s,height .25s}
+.pb-chev.pb-chev-del{width:28px;height:28px;border-radius:50%;background:#e53935;color:#fff;font-size:20px;font-weight:900;box-shadow:0 4px 12px rgba(229,57,53,.4)}
+@keyframes pbRebound{0%{transform:translateX(var(--swipe-x,-60px))}55%{transform:translateX(10px)}75%{transform:translateX(-5px)}100%{transform:translateX(0)}}
+.pb-item.pb-rebound{animation:pbRebound .9s cubic-bezier(.22,1,.36,1)}
+.pb-detail{border:1px solid var(--hatch-widget-border);border-radius:12px;padding:11px 12px;margin:-2px 0 10px;background:var(--hatch-widget-surface)}
+.pb-box{border:1.5px solid var(--hatch-widget-border);border-radius:16px;padding:12px;margin:0 0 12px;background:var(--hatch-widget-surface-muted)}
+.pb-box .pb-input,.pb-box .pb-textarea{background:var(--hatch-widget-surface);margin-bottom:10px}
+.pb-fieldrow{position:relative;margin-bottom:10px}
+.pb-fieldrow .pb-input,.pb-fieldrow .pb-textarea{padding-right:54px;margin-bottom:0;display:block}
+.pb-fieldrow.extra .pb-input,.pb-fieldrow.extra .pb-textarea{padding-right:90px}
+.pb-plus{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:transparent;color:#38bdf8;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.pb-plus:active{transform:translateY(-50%) scale(.92)}
+.pb-delrow{position:absolute;right:50px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:1px solid var(--hatch-widget-border);border-radius:50%;background:var(--hatch-widget-surface);color:var(--hatch-widget-muted);font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.pb-fieldrow.pw .pb-input{padding-right:94px}
+.pb-eye{position:absolute;right:50px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--hatch-widget-muted);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.pb-eye.on{color:var(--hatch-widget-accent)}
+.pb-boxhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.pb-boxtitle{font-weight:900;flex:1}
+.pb-subbox{border:1px solid var(--hatch-widget-border);border-radius:12px;padding:10px 11px;margin:0 0 10px;background:var(--hatch-widget-surface-muted)}
+.pb-card{border:1px solid var(--hatch-widget-border);border-radius:16px;padding:13px;margin:0 0 11px;background:var(--hatch-widget-surface);cursor:pointer}
+.pb-row{display:flex;align-items:center;gap:10px}.pb-grow{flex:1;min-width:0}
+.pb-icon{font-size:28px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:13px;background:var(--hatch-widget-surface-muted)}
+.pb-name{font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-sub{color:var(--hatch-widget-muted);font-size:13px;margin-top:2px;word-break:break-all}
+.pb-tag{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--hatch-widget-surface-muted);font-size:12px;margin-right:5px}
+.pb-line{margin:7px 0;word-break:break-all}.pb-k{color:var(--hatch-widget-muted);font-size:12px;font-weight:700}
+.pb-small{padding:6px 9px;border-radius:9px;font-size:13px}
+.pb-danger{color:#d33}.pb-warn{font-size:12px;color:var(--hatch-widget-muted);text-align:center;margin-top:8px;line-height:1.5}
+.pb-custom{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pb-sec{font-weight:800;margin:10px 0}
+@keyframes pbPageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pbExpand{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.pb-anim{animation:pbPageIn .35s cubic-bezier(.22,.9,.36,1)}
+.pb-detail{animation:pbExpand .32s cubic-bezier(.22,.9,.36,1)}
+.pb-chip{transition:background .3s,color .3s,transform .38s cubic-bezier(.3,.8,.3,1),box-shadow .3s}
+.pb-chip:active{transform:scale(.95)}
+.pb-item{transition:background .25s,transform .18s}
+.pb-item:active{transform:scale(.99)}
+.pb-fab{transition:transform .18s}
+.pb-btn,.pb-btn2{transition:transform .15s,opacity .2s}
+.pb-btn:active,.pb-btn2:active{transform:scale(.97)}
+.pb-head.trash{background:linear-gradient(135deg,#ff5f6d,#ff8fb3);text-align:center}
+.pb-head.trash.hot{background:linear-gradient(135deg,#e11d48,#ff5f6d)}
+.pb-trash-logo{width:34px;height:34px;vertical-align:-9px;margin-right:8px}
+.pb-trash{font-size:30px;line-height:1.25;font-weight:900}
+.pb-chip.pb-clone,.pb-item.pb-clone{position:fixed;z-index:999;pointer-events:none;margin:0;box-shadow:0 16px 34px rgba(0,0,0,.28);opacity:.96;transition:none}
+.pb-delbadge{position:absolute;top:-12px;right:-6px;background:#e11d48;color:#fff;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;box-shadow:0 6px 14px rgba(225,29,72,.4)}
+.pb-chip,.pb-item{position:relative}
+.pb-item.insert{box-shadow:inset 0 3px 0 var(--hatch-widget-accent)}
+.pb-drawer-wrap{position:fixed;z-index:999;overflow:hidden;border-radius:12px 12px 0 0;pointer-events:none}
+.pb-drawer-btn{width:100%;height:34px;border:0;border-radius:12px 12px 0 0;font-size:15px;background:linear-gradient(135deg,#ff5f6d,#e11d48);color:#fff;font:inherit;font-weight:900;cursor:pointer;transform:translateY(104%) scale(.96);transition:transform 1.15s cubic-bezier(.45,0,.25,1);box-shadow:0 -8px 20px rgba(225,29,72,.35);pointer-events:auto;padding:0}
+.pb-drawer-wrap.open .pb-drawer-btn{transform:translateY(0) scale(1)}
+.pb-chip.drawer-open{border-top-left-radius:0;border-top-right-radius:0}
+@keyframes pbShake{0%,100%{transform:translateX(0) rotate(0)}20%{transform:translateX(-2px) rotate(-1.4deg)}40%{transform:translateX(2px) rotate(1.4deg)}60%{transform:translateX(-1.5px) rotate(-1deg)}80%{transform:translateX(1px) rotate(.7deg)}}
+.pb-shake{animation:pbShake .45s ease}
+
+/* ===== 主流安卓手机适配（不含折叠屏） ===== */
+.pb{padding:0}
+.pb-phone{width:100%;max-width:520px;min-height:min(920px,calc(100dvh - 24px));border-radius:clamp(0px,6vw,28px)}
+.pb-head{padding:calc(14px + env(safe-area-inset-top,0px)) clamp(14px,4.5vw,20px) 14px}
+.pb-head h2{font-size:clamp(20px,5.6vw,24px)}
+.pb-body{padding:14px clamp(12px,4vw,18px) calc(104px + env(safe-area-inset-bottom,0px));min-height:450px}
+.pb-fab{position:fixed;right:max(18px,calc((100vw - 520px)/2 + 18px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:clamp(56px,15vw,64px);height:clamp(56px,15vw,64px)}
+.pb-chip{flex:0 0 calc((100% - 16px)/3);height:clamp(50px,14vw,58px)}
+.pb-chip .ic{font-size:clamp(18px,5vw,22px)}
+.pb-chip .nm{font-size:clamp(11px,3.4vw,13px);padding:0 3px}
+.pb-addproject{flex-basis:clamp(46px,13vw,54px)}
+.pb-item{height:clamp(47px,13vw,52px);padding:0 clamp(10px,3.5vw,14px)}
+.pb-item .t{font-size:clamp(15px,4.2vw,17px)}
+.pb-input,.pb-select,.pb-textarea{font-size:16px;min-height:46px}
+.pb-btn,.pb-btn2{min-height:44px}
+.pb-detail,.pb-subbox{overflow-wrap:anywhere}
+@media (max-width:600px){
+ .pb-phone{max-width:none;min-height:100dvh;border:0;border-radius:0;box-shadow:none}
+ .pb-fab{right:calc(18px + env(safe-area-inset-right,0px))}
+}
+@media (max-width:359px){
+ .pb-body{padding-left:10px;padding-right:10px}
+ .pb-toprow{gap:6px}
+ .pb-strip{gap:6px}
+ .pb-chip{flex-basis:calc((100% - 12px)/3);height:50px}
+ .pb-addproject{flex-basis:44px}
+ .pb-detail{padding:10px}
+ .pb-box{padding:10px}
+ .pb-custom{grid-template-columns:1fr}
+ .pb-trash{font-size:26px}
+}
+@media (min-width:431px){
+ .pb-chip{height:58px}
+ .pb-item{height:52px}
+}
+@media (orientation:landscape) and (max-height:500px){
+ .pb-head{padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:8px}
+ .pb-head h2{font-size:19px}
+ .pb-trash{font-size:24px}
+ .pb-toprow{margin-top:18px}
+ .pb-body{min-height:0;padding-bottom:88px}
+ .pb-fab{width:52px;height:52px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+}
+
+.pb-head{display:flex;align-items:center;justify-content:flex-start;gap:12px}
+.pb-head.trash{display:block}
+.pb-keybtn{border:0;background:transparent;font-size:inherit;line-height:1;cursor:pointer;padding:2px 4px 2px 0;margin:0}
+.pb-keybtn:active{transform:scale(.92)}
+.pb-modal-mask{position:fixed;inset:0;z-index:2000;background:rgba(20,20,32,.48);display:flex;align-items:center;justify-content:center;padding:22px;opacity:0;transition:opacity .25s}
+.pb-modal-mask.open{opacity:1}
+.pb-modal{width:100%;max-width:340px;background:var(--hatch-widget-surface);border-radius:26px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35);transform:scale(.9) translateY(14px);transition:transform .32s cubic-bezier(.22,1.2,.36,1)}
+.pb-modal-mask.open .pb-modal{transform:scale(1) translateY(0)}
+.pb-modal-head{background:linear-gradient(135deg,#7c5cff,#ff8fb3);padding:20px 0 16px;text-align:center}
+.pb-modal-head .pb-trash-logo{width:56px;height:56px;margin:0;vertical-align:middle}
+.pb-modal-body{padding:18px 20px 20px;text-align:center}
+.pb-modal-title{font-size:21px;font-weight:900;margin:0 0 8px}
+.pb-modal-msg{color:var(--hatch-widget-muted);font-size:15px;line-height:1.55;margin:0 0 20px;word-break:break-all}
+.pb-modal-btns{display:flex;gap:12px}
+.pb-modal-btns button{flex:1;height:48px;border:0;border-radius:999px;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+.pb-modal-cancel{background:var(--hatch-widget-surface-muted);color:var(--hatch-widget-text)}
+.pb-modal-ok{background:linear-gradient(135deg,#ff5f6d,#f2547d);color:#fff;box-shadow:0 8px 20px rgba(242,84,125,.4)}
+.pb-modal-btns button:active{transform:scale(.96)}
+.pb-setcard{border:1px solid var(--hatch-widget-border);border-radius:16px;padding:16px;margin:0 0 14px;background:var(--hatch-widget-surface)}
+.pb-setcard h4{margin:0 0 6px;font-size:17px}
+.pb-setcard p{margin:0 0 14px;color:var(--hatch-widget-muted);font-size:13px;line-height:1.6}
+.pb-setbtn{width:100%;height:50px;border:0;border-radius:14px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;margin:0 0 10px;background:linear-gradient(135deg,#7c5cff,#ff8fb3);color:#fff}
+.pb-setbtn.ghost{background:var(--hatch-widget-surface-muted);color:var(--hatch-widget-text)}
+.pb-setbtn:active{transform:scale(.98)}
+.pb-backbtn{border:0;background:transparent;font:inherit;font-size:16px;font-weight:800;color:var(--hatch-widget-accent);cursor:pointer;padding:4px 0;margin-bottom:8px}
+.pb-toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(16px);z-index:2100;background:rgba(24,24,34,.92);color:#fff;padding:12px 20px;border-radius:999px;font-size:15px;font-weight:700;opacity:0;transition:all .3s;pointer-events:none;max-width:88vw;text-align:center}
+.pb-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.pb-drawer-wrap{display:flex}
+.pb-drawer-btn{flex:1}
+.pb-drawer-wrap{gap:0}
+.pb-drawer-btn{border-radius:0}
+.pb-drawer-btn:first-child{border-radius:12px 0 0 0}
+.pb-drawer-edit{background:linear-gradient(135deg,#7c5cff,#38bdf8);box-shadow:none;border-left:0;border-radius:0 12px 0 0}
+.pb-chev.pb-actions{width:auto;height:auto;gap:6px}
+.pb-act{border:0;border-radius:9px;padding:7px 12px;font:inherit;font-size:14px;font-weight:800;color:#fff;cursor:pointer;white-space:nowrap}
+.pb-act-del{background:#e53935;box-shadow:0 4px 12px rgba(229,57,53,.35)}
+.pb-act-edit{background:linear-gradient(135deg,#7c5cff,#38bdf8);box-shadow:0 4px 12px rgba(124,92,255,.35)}
+.pb-act:active{transform:scale(.94)}
+
+/* ===== 固定页头 + 长条丝滑滚动回弹 ===== */
+.pb-phone{display:flex;flex-direction:column;height:min(920px,calc(100dvh - 24px));min-height:0}
+.pb-head{flex:none;z-index:20}
+#pbTopBar{flex:none;background:var(--hatch-widget-surface);padding:0 clamp(12px,4vw,18px);z-index:15}
+#pbTopBar:empty{display:none}
+#pbTopBar .pb-toprow{margin-top:34px;margin-bottom:10px}
+.pb-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-top:6px}
+.pb-body::-webkit-scrollbar{display:none}
+@media (max-width:600px){.pb-phone{height:100dvh}}
+@media (max-width:359px){#pbTopBar{padding-left:10px;padding-right:10px}}
+
+.pb-langgrid{display:grid;grid-template-rows:repeat(5,52px);grid-auto-flow:column;grid-auto-columns:calc((100% - 9px)/2);gap:9px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-y;padding:2px}
+.pb-langgrid::-webkit-scrollbar{display:none}
+.pb-langbtn{height:46px;border:1.5px solid var(--hatch-widget-border);border-radius:13px;background:var(--hatch-widget-surface-muted);color:var(--hatch-widget-text);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.pb-langbtn.on{border-color:transparent;background:linear-gradient(135deg,#7c5cff,#ff8fb3);color:#fff}
+.pb-ghrow{display:flex;gap:9px}
+.pb-ghrow .pb-input{flex:1;margin:0;min-width:0}
+.pb-ghrow .pb-btn{flex:none}
+
+.pb-chip .ic{display:flex;align-items:center;justify-content:center}
+.pb-picon{width:30px;height:30px;border-radius:9px;display:block;object-fit:cover}
+.pb-iconpick{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:0 0 14px}
+.pb-iconpick button{border:2px solid transparent;background:transparent;border-radius:14px;padding:5px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pb-iconpick button.on{border-color:var(--hatch-widget-accent);background:var(--hatch-widget-surface-muted)}
+.pb-iconpick .pb-picon{width:42px;height:42px;border-radius:12px}
+.pb-customicons{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 14px}
+.pb-customicon{position:relative;width:54px;text-align:center}
+.pb-customicon .pb-picon{width:54px;height:54px;border-radius:15px}
+.pb-customicon span{display:block;font-size:11px;color:var(--hatch-widget-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.pb-customicon button{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border:0;border-radius:50%;background:#e53935;color:#fff;font-size:14px;line-height:1;cursor:pointer;padding:0}
+.pb-lettericon{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:16px}
+.pb-iconpick .pb-lettericon{width:42px;height:42px;border-radius:12px;font-size:20px}
+
+.pb-iconmanage{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:6px 0 14px}
+.pb-iconcell{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:14px;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.pb-iconcell .pb-picon{width:48px;height:48px;border-radius:13px;pointer-events:none}
+.pb-iconcell span{font-size:11px;color:var(--hatch-widget-muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.pb-iconcell.sel{background:rgba(124,92,255,.14);outline:2px solid var(--hatch-widget-accent)}
+.pb-iconcell .pb-check{position:absolute;top:0;right:2px;width:22px;height:22px;border-radius:50%;background:var(--hatch-widget-accent);color:#fff;font-size:14px;font-weight:900;display:none;align-items:center;justify-content:center}
+.pb-iconcell.sel .pb-check{display:flex}
+.pb-selectbar{display:none;gap:10px;align-items:center;margin:0 0 12px}
+.pb-selectbar.on{display:flex}
+.pb-selectbar b{flex:1;font-size:14px}
+.pb-selectbar button{border:0;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer}
+.pb-selectbar .del{background:linear-gradient(135deg,#ff5f8f,#e53935);color:#fff}
+.pb-selectbar .cancel{background:var(--hatch-widget-surface-muted);color:var(--hatch-widget-text)}
+
+.pb-iconcell.extra{display:none}
+.pb-iconmanage.expanded .pb-iconcell.extra{display:flex}
+.pb-expandicons{width:100%;border:0;background:transparent;color:var(--hatch-widget-accent);font-size:15px;font-weight:800;padding:8px;cursor:pointer}
+.pb-expandicons .arrow{display:inline-block;font-size:20px;line-height:1;vertical-align:-3px;margin-right:4px;transition:transform .3s}
+.pb-expandicons.open .arrow{transform:rotate(180deg)}
+</style>
+<div class="pb">
+ <div class="pb-phone">
+  <div class="pb-head" id="pbHead"></div>
+  <div id="pbTopBar"></div>
+  <div class="pb-body" id="pbBody">
+   <div id="pbScrollInner">
+    <div id="pbContent"></div>
+    <div id="pbMine"></div>
+   </div>
+  </div>
+  <button class="pb-fab" id="pbNew" title="添加账号明细" aria-label="添加账号明细"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></button>
+ </div>
+</div>
+<script>
+window.hatchWidget={
+ getState:function(defaults){
+  try{
+   var raw=localStorage.getItem('passwordBookSample');
+   return raw?JSON.parse(raw):defaults;
+  }catch(e){return defaults;}
+ },
+ setState:function(state){
+  try{localStorage.setItem('passwordBookSample',JSON.stringify(state));}catch(e){}
+ }
+};
+</script>
+<script>
+(function(){
+var defaults={view:'list',selectedId:null,idx:0,projects:[]};
+var state=(window.hatchWidget&&window.hatchWidget.getState)?window.hatchWidget.getState(defaults):defaults;
+if(typeof state.idx!=='number')state.idx=0;
+var query='',shown={},expanded={},editingProjectIndex=null,editingLoginIndex=null;
+
+var LANGS=[['zh','简体中文'],['tw','繁體中文'],['en','English'],['ja','日本語'],['ko','한국어'],['es','Español'],['fr','Français'],['de','Deutsch']];
+var I18N={
+app:['我的密码本','我的密碼本','My Password Book','私のパスワード帳','내 비밀번호장','Mi libro de contraseñas','Mon carnet de mots de passe','Mein Passwortbuch'],
+settings:['设置','設定','Settings','設定','설정','Ajustes','Paramètres','Einstellungen'],
+back:['返回','返回','Back','戻る','뒤로','Atrás','Retour','Zurück'],
+language:['语言','語言','Language','言語','언어','Idioma','Langue','Sprache'],
+saveArchive:['保存档案','保存檔案','Save archive','アーカイブを保存','보관 파일 저장','Guardar archivo','Enregistrer l’archive','Archiv speichern'],
+saveDesc:['把全部项目和密码记录保存成一个档案文件（.pbk）。文件是加密的，只有这个应用能打开，用记事本等其他方式打开只会看到乱码。现在有 {p} 个项目、{n} 条账号。','把全部項目和密碼記錄保存成一個檔案（.pbk）。檔案是加密的，只有這個應用能打開，用記事本等其他方式打開只會看到亂碼。現在有 {p} 個項目、{n} 條帳號。','Save all projects and password records into one archive file (.pbk). It is encrypted and only this app can open it; other apps will only see gibberish. You have {p} projects and {n} accounts.','すべての項目とパスワードを1つのアーカイブファイル（.pbk）に保存します。暗号化されており、このアプリでのみ開けます。他のアプリでは文字化けして見えます。現在 {p} 件の項目、{n} 件のアカウントがあります。','모든 프로젝트와 비밀번호 기록을 하나의 보관 파일(.pbk)로 저장합니다. 암호화되어 있어 이 앱에서만 열 수 있으며, 다른 앱에서는 깨진 문자만 보입니다. 현재 프로젝트 {p}개, 계정 {n}개가 있습니다.','Guarda todos los proyectos y contraseñas en un archivo (.pbk). Está cifrado y solo esta app puede abrirlo; otras apps solo verán caracteres ilegibles. Tienes {p} proyectos y {n} cuentas.','Enregistre tous les projets et mots de passe dans une archive (.pbk). Elle est chiffrée et seule cette application peut l’ouvrir ; les autres ne verront que du charabia. Vous avez {p} projets et {n} comptes.','Alle Projekte und Passwörter in einer Archivdatei (.pbk) speichern. Sie ist verschlüsselt und nur diese App kann sie öffnen; andere Apps sehen nur Zeichensalat. Du hast {p} Projekte und {n} Konten.'],
+saveFile:['保存档案文件','保存檔案','Save archive file','アーカイブファイルを保存','보관 파일 저장','Guardar archivo','Enregistrer le fichier','Archivdatei speichern'],
+shareFile:['导出 / 分享档案','匯出 / 分享檔案','Export / share archive','エクスポート / 共有','내보내기 / 공유','Exportar / compartir','Exporter / partager','Exportieren / teilen'],
+importArchive:['导入档案','匯入檔案','Import archive','アーカイブを読み込む','보관 파일 가져오기','Importar archivo','Importer l’archive','Archiv importieren'],
+importDesc:['选择之前保存的 .pbk 档案文件导入。导入后项目顺序、长条顺序和里面的密码记录都跟保存时一模一样。导入会覆盖现在的内容。','選擇之前保存的 .pbk 檔案匯入。匯入後項目順序、長條順序和裡面的密碼記錄都跟保存時一模一樣。匯入會覆蓋現在的內容。','Choose a previously saved .pbk archive to import. Project order, item order and password records will be exactly as saved. Importing overwrites current content.','保存した .pbk アーカイブを選んで読み込みます。項目の順序、リストの順序、パスワード記録は保存時とまったく同じになります。読み込むと現在の内容は上書きされます。','이전에 저장한 .pbk 보관 파일을 선택해 가져옵니다. 프로젝트 순서, 항목 순서, 비밀번호 기록이 저장 당시와 똑같아집니다. 가져오면 현재 내용이 덮어써집니다.','Elige un archivo .pbk guardado para importarlo. El orden de proyectos y elementos y las contraseñas quedarán tal como se guardaron. Importar sobrescribe el contenido actual.','Choisissez une archive .pbk enregistrée à importer. L’ordre des projets, des éléments et les mots de passe seront exactement comme lors de l’enregistrement. L’import écrase le contenu actuel.','Wähle eine gespeicherte .pbk-Archivdatei zum Importieren. Projekt- und Eintragsreihenfolge sowie Passwörter bleiben genau wie gespeichert. Der Import überschreibt den aktuellen Inhalt.'],
+importFile:['导入档案文件','匯入檔案','Import archive file','アーカイブファイルを読み込む','보관 파일 가져오기','Importar archivo','Importer le fichier','Archivdatei importieren'],
+github:['GitHub 仓库','GitHub 倉庫','GitHub repository','GitHub リポジトリ','GitHub 저장소','Repositorio de GitHub','Dépôt GitHub','GitHub-Repository'],
+githubDesc:['这个应用的 GitHub 仓库地址，方便别人查看和下载。','這個應用的 GitHub 倉庫地址，方便別人查看和下載。','The GitHub repository of this app, so others can view and download it.','このアプリの GitHub リポジトリです。他の人が見たりダウンロードしたりできます。','이 앱의 GitHub 저장소 주소입니다. 다른 사람이 보고 다운로드할 수 있습니다.','El repositorio de GitHub de esta app, para que otros puedan verlo y descargarlo.','Le dépôt GitHub de cette application, pour que d’autres puissent la voir et la télécharger.','Das GitHub-Repository dieser App, damit andere sie ansehen und herunterladen können.'],
+githubPh:['粘贴 GitHub 仓库地址','貼上 GitHub 倉庫地址','Paste the GitHub repository URL','GitHub リポジトリのURLを貼り付け','GitHub 저장소 주소 붙여넣기','Pega la URL del repositorio','Collez l’URL du dépôt GitHub','GitHub-Repository-URL einfügen'],
+saveAddr:['保存地址','保存地址','Save URL','URLを保存','주소 저장','Guardar URL','Enregistrer','URL speichern'],
+openRepo:['打开仓库','打開倉庫','Open repository','リポジトリを開く','저장소 열기','Abrir repositorio','Ouvrir le dépôt','Repository öffnen'],
+addrSaved:['仓库地址已保存','倉庫地址已保存','Repository URL saved','リポジトリURLを保存しました','저장소 주소가 저장되었습니다','URL del repositorio guardada','URL du dépôt enregistrée','Repository-URL gespeichert'],
+addrBad:['请填正确的 GitHub 地址','請填正確的 GitHub 地址','Please enter a valid GitHub URL','正しい GitHub URLを入力してください','올바른 GitHub 주소를 입력하세요','Introduce una URL de GitHub válida','Veuillez saisir une URL GitHub valide','Bitte eine gültige GitHub-URL eingeben'],
+delete:['删除','刪除','Delete','削除','삭제','Eliminar','Supprimer','Löschen'],
+edit:['修改','修改','Edit','編集','수정','Editar','Modifier','Bearbeiten'],
+cancel:['取消','取消','Cancel','キャンセル','취소','Cancelar','Annuler','Abbrechen'],
+delProject:['删除项目？','刪除項目？','Delete project?','項目を削除しますか？','프로젝트를 삭제할까요?','¿Eliminar proyecto?','Supprimer le projet ?','Projekt löschen?'],
+delItem:['删除这一条？','刪除這一條？','Delete this entry?','この項目を削除しますか？','이 항목을 삭제할까요?','¿Eliminar esta entrada?','Supprimer cette entrée ?','Diesen Eintrag löschen?'],
+confirmDelProject:['确定删除项目「{name}」吗？','確定刪除項目「{name}」嗎？','Delete project “{name}”?','項目「{name}」を削除しますか？','프로젝트 “{name}”을(를) 삭제할까요?','¿Eliminar el proyecto «{name}»?','Supprimer le projet « {name} » ?','Projekt „{name}“ löschen?'],
+confirmDelItem:['确定删除「{name}」吗？','確定刪除「{name}」嗎？','Delete “{name}”?','「{name}」を削除しますか？','“{name}”을(를) 삭제할까요?','¿Eliminar «{name}»?','Supprimer « {name} » ?','„{name}“ löschen?'],
+importQ:['导入档案？','匯入檔案？','Import archive?','アーカイブを読み込みますか？','보관 파일을 가져올까요?','¿Importar archivo?','Importer l’archive ?','Archiv importieren?'],
+importMsg:['导入会覆盖现在的内容，恢复成档案保存时的样子。确定导入吗？','匯入會覆蓋現在的內容，恢復成檔案保存時的樣子。確定匯入嗎？','Importing will overwrite current content and restore the archive as saved. Continue?','読み込むと現在の内容が上書きされ、保存時の状態に戻ります。続けますか？','가져오면 현재 내용이 덮어써지고 저장 당시 상태로 복원됩니다. 계속할까요?','Importar sobrescribirá el contenido actual y restaurará el archivo tal como se guardó. ¿Continuar?','L’import écrasera le contenu actuel et restaurera l’archive telle qu’enregistrée. Continuer ?','Der Import überschreibt den aktuellen Inhalt und stellt das Archiv wie gespeichert wieder her. Fortfahren?'],
+importOk:['导入成功','匯入成功','Import successful','読み込み成功','가져오기 성공','Importación correcta','Import réussi','Import erfolgreich'],
+importBad:['这个文件打不开，不是密码本档案或已损坏','這個檔案打不開，不是密碼本檔案或已損壞','This file cannot be opened. It is not a password-book archive or it is damaged.','このファイルは開けません。パスワード帳のアーカイブではないか、壊れています。','이 파일을 열 수 없습니다. 비밀번호장 보관 파일이 아니거나 손상되었습니다.','Este archivo no se puede abrir. No es un archivo de la app o está dañado.','Ce fichier ne peut pas être ouvert. Ce n’est pas une archive de l’application ou elle est endommagée.','Diese Datei kann nicht geöffnet werden. Sie ist kein Passwortbuch-Archiv oder beschädigt.'],
+archiveSaved:['档案已保存','檔案已保存','Archive saved','アーカイブを保存しました','보관 파일이 저장되었습니다','Archivo guardado','Archive enregistrée','Archiv gespeichert'],
+saveFail:['保存失败，请再试一次','保存失敗，請再試一次','Save failed, please try again','保存に失敗しました。もう一度お試しください','저장에 실패했습니다. 다시 시도하세요','Error al guardar, inténtalo de nuevo','Échec de l’enregistrement, réessayez','Speichern fehlgeschlagen, bitte erneut versuchen'],
+exportFail:['导出失败，请再试一次','匯出失敗，請再試一次','Export failed, please try again','エクスポートに失敗しました。もう一度お試しください','내보내기에 실패했습니다. 다시 시도하세요','Error al exportar, inténtalo de nuevo','Échec de l’export, réessayez','Export fehlgeschlagen, bitte erneut versuchen'],
+shareFallback:['这个浏览器不支持直接分享，已改为保存文件','這個瀏覽器不支援直接分享，已改為保存檔案','This browser cannot share directly, so the file was saved instead','このブラウザは直接共有できないため、ファイルとして保存しました','이 브라우저는 직접 공유를 지원하지 않아 파일로 저장했습니다','Este navegador no puede compartir directamente, se guardó el archivo','Ce navigateur ne peut pas partager directement, le fichier a été enregistré','Dieser Browser kann nicht direkt teilen, die Datei wurde gespeichert'],
+newProject:['新建项目','新建項目','New project','新規項目','새 프로젝트','Nuevo proyecto','Nouveau projet','Neues Projekt'],
+editProject:['修改项目','修改項目','Edit project','項目を編集','프로젝트 수정','Editar proyecto','Modifier le projet','Projekt bearbeiten'],
+projectName:['项目名字','項目名字','Project name','項目名','프로젝트 이름','Nombre del proyecto','Nom du projet','Projektname'],
+category:['分类','分類','Category','カテゴリ','분류','Categoría','Catégorie','Kategorie'],
+icon:['图标','圖示','Icon','アイコン','아이콘','Icono','Icône','Symbol'],
+projectNote:['项目备注','項目備註','Project note','項目メモ','프로젝트 메모','Nota del proyecto','Note du projet','Projektnotiz'],
+saveProject:['保存项目','保存項目','Save project','項目を保存','프로젝트 저장','Guardar proyecto','Enregistrer le projet','Projekt speichern'],
+fillName:['先填项目名字','先填項目名字','Enter a project name first','まず項目名を入力してください','먼저 프로젝트 이름을 입력하세요','Primero escribe el nombre del proyecto','Saisissez d’abord le nom du projet','Bitte zuerst einen Projektnamen eingeben'],
+addAccount:['添加账号','添加帳號','Add account','アカウントを追加','계정 추가','Añadir cuenta','Ajouter un compte','Konto hinzufügen'],
+addTo:['给「{name}」添加账号','給「{name}」添加帳號','Add account to “{name}”','「{name}」にアカウントを追加','“{name}”에 계정 추가','Añadir cuenta a «{name}»','Ajouter un compte à « {name} »','Konto zu „{name}“ hinzufügen'],
+editAccount:['修改账号','修改帳號','Edit account','アカウントを編集','계정 수정','Editar cuenta','Modifier le compte','Konto bearbeiten'],
+save:['保存','保存','Save','保存','저장','Guardar','Enregistrer','Speichern'],
+boxName:['方框名字','方框名字','Box name','ボックス名','상자 이름','Nombre del cuadro','Nom du cadre','Boxname'],
+method:['登录方式','登入方式','Login method','ログイン方法','로그인 방식','Método de acceso','Méthode de connexion','Anmeldemethode'],
+account:['账号 / 邮箱 / 手机号','帳號 / 郵箱 / 手機號','Account / email / phone','アカウント / メール / 電話','계정 / 이메일 / 전화','Cuenta / correo / teléfono','Compte / e-mail / téléphone','Konto / E-Mail / Telefon'],
+accountShort:['账号','帳號','Account','アカウント','계정','Cuenta','Compte','Konto'],
+password:['密码','密碼','Password','パスワード','비밀번호','Contraseña','Mot de passe','Passwort'],
+url:['网址','網址','URL','URL','URL','URL','URL','URL'],
+remark:['备注','備註','Note','メモ','메모','Nota','Note','Notiz'],
+show:['显示','顯示','Show','表示','표시','Mostrar','Afficher','Anzeigen'],
+hide:['隐藏','隱藏','Hide','非表示','숨기기','Ocultar','Masquer','Verbergen'],
+copy:['复制','複製','Copy','コピー','복사','Copiar','Copier','Kopieren'],
+copied:['已复制','已複製','Copied','コピーしました','복사됨','Copiado','Copié','Kopiert'],
+noPassword:['（无密码）','（無密碼）','(no password)','（パスワードなし）','(비밀번호 없음)','(sin contraseña)','(aucun mot de passe)','(kein Passwort)'],
+detail:['明细','明細','Details','詳細','상세','Detalles','Détails','Details'],
+unnamed:['未命名','未命名','Unnamed','名前なし','이름 없음','Sin nombre','Sans nom','Unbenannt'],
+emptyProject:['这个项目还没有内容，点下面添加。','這個項目還沒有內容，點下面添加。','This project is empty. Tap below to add.','この項目は空です。下をタップして追加してください。','이 프로젝트는 비어 있습니다. 아래를 눌러 추가하세요.','Este proyecto está vacío. Toca abajo para añadir.','Ce projet est vide. Touchez ci-dessous pour ajouter.','Dieses Projekt ist leer. Tippe unten, um etwas hinzuzufügen.'],
+viewPw:['查看密码','查看密碼','View password','パスワードを表示','비밀번호 보기','Ver contraseña','Voir le mot de passe','Passwort ansehen'],
+hidePw:['隐藏密码','隱藏密碼','Hide password','パスワードを隠す','비밀번호 숨기기','Ocultar contraseña','Masquer le mot de passe','Passwort verbergen'],
+delBox:['删除方框','刪除方框','Delete box','ボックスを削除','상자 삭제','Eliminar cuadro','Supprimer le cadre','Box löschen'],
+delRow:['删掉这一条','刪掉這一條','Delete this row','この行を削除','이 줄 삭제','Eliminar esta fila','Supprimer cette ligne','Diese Zeile löschen'],
+addOne:['再加一条','再加一條','Add another','もう1つ追加','하나 더 추가','Añadir otro','Ajouter un autre','Noch eins hinzufügen'],
+other:['其他','其他','Other','その他','기타','Otro','Autre','Andere'],
+mPw:['密码登录','密碼登入','Password login','パスワードログイン','비밀번호 로그인','Acceso con contraseña','Connexion par mot de passe','Passwort-Login'],
+mEmail:['邮箱验证码','郵箱驗證碼','Email code','メールコード','이메일 인증코드','Código por correo','Code par e-mail','E-Mail-Code'],
+mSms:['手机验证码','手機驗證碼','SMS code','SMSコード','문자 인증코드','Código SMS','Code SMS','SMS-Code'],
+mPasskey:['通行密钥','通行密鑰','Passkey','パスキー','패스키','Clave de acceso','Clé d’accès','Passkey'],
+mScan:['扫码登录','掃碼登入','QR login','QRログイン','QR 로그인','Acceso QR','Connexion QR','QR-Login'],
+mThird:['第三方登录','第三方登入','Third-party login','外部ログイン','타사 로그인','Acceso de terceros','Connexion tierce','Drittanbieter-Login'],
+mBio:['指纹/人脸','指紋/人臉','Fingerprint / face','指紋/顔認証','지문/얼굴','Huella / rostro','Empreinte / visage','Fingerabdruck / Gesicht'],
+catEmail:['邮箱','郵箱','Email','メール','이메일','Correo','E-mail','E-Mail'],
+catApp:['软件','軟體','App','アプリ','앱','App','Application','App'],
+catWeb:['网页','網頁','Web','Web','웹','Web','Web','Web'],
+catGame:['游戏','遊戲','Game','ゲーム','게임','Juego','Jeu','Spiel'],
+catBank:['银行','銀行','Bank','銀行','은행','Banco','Banque','Bank'],
+catShop:['购物','購物','Shopping','買い物','쇼핑','Compras','Achats','Einkaufen'],
+catChat:['社交','社交','Social','SNS','소셜','Social','Social','Sozial'],
+custom:['自定义','自訂','Custom','カスタム','사용자 지정','Personalizado','Personnalisé','Benutzerdefiniert'],
+customPh:['自定义，输入你想写的','自訂，輸入你想寫的','Custom — type your own','カスタム — 自由に入力','사용자 지정 — 직접 입력','Personalizado — escribe el tuyo','Personnalisé — saisissez le vôtre','Benutzerdefiniert — eigenen Text eingeben'],
+sure:['确定吗？','確定嗎？','Are you sure?','よろしいですか？','확실합니까?','¿Seguro?','Êtes-vous sûr ?','Sicher?']
+};
+
+var EXTRA_LANGS=[['pt','Português'],['it','Italiano'],['nl','Nederlands'],['pl','Polski'],['tr','Türkçe'],['ru','Русский'],['uk','Українська'],['ar','العربية'],['hi','हिन्दी'],['bn','বাংলা'],['ur','اردو'],['th','ไทย'],['vi','Tiếng Việt'],['id','Bahasa Indonesia'],['ms','Bahasa Melayu'],['fil','Filipino'],['fa','فارسی'],['he','עברית'],['el','Ελληνικά'],['cs','Čeština'],['sv','Svenska'],['no','Norsk'],['da','Dansk'],['fi','Suomi'],['ro','Română'],['hu','Magyar']];
+LANGS=LANGS.concat(EXTRA_LANGS);
+var CORE_KEYS=['app','settings','back','language','saveArchive','saveFile','shareFile','importArchive','importFile','github','delete','edit','cancel','newProject','editProject','projectName','category','icon','projectNote','saveProject','addAccount','editAccount','save','boxName','method','account','password','url','remark','show','hide','copy','detail','unnamed','other','saveDesc','importDesc'];
+var EXTRA_I18N={
+pt:['Meu livro de senhas','Configurações','Voltar','Idioma','Salvar arquivo','Salvar arquivo','Exportar / compartilhar','Importar arquivo','Importar arquivo','Repositório GitHub','Excluir','Editar','Cancelar','Novo projeto','Editar projeto','Nome do projeto','Categoria','Ícone','Nota do projeto','Salvar projeto','Adicionar conta','Editar conta','Salvar','Nome do quadro','Método de login','Conta / e-mail / telefone','Senha','URL','Nota','Mostrar','Ocultar','Copiar','Detalhes','Sem nome','Outro','Salve todos os projetos e senhas em um arquivo .pbk criptografado. {p} projetos, {n} contas.','Importe um arquivo .pbk salvo. A ordem e as senhas serão restauradas; o conteúdo atual será substituído.'],
+it:['Il mio libro delle password','Impostazioni','Indietro','Lingua','Salva archivio','Salva file archivio','Esporta / condividi','Importa archivio','Importa file archivio','Repository GitHub','Elimina','Modifica','Annulla','Nuovo progetto','Modifica progetto','Nome progetto','Categoria','Icona','Nota progetto','Salva progetto','Aggiungi account','Modifica account','Salva','Nome riquadro','Metodo di accesso','Account / e-mail / telefono','Password','URL','Nota','Mostra','Nascondi','Copia','Dettagli','Senza nome','Altro','Salva tutti i progetti e le password in un file .pbk cifrato. {p} progetti, {n} account.','Importa un file .pbk salvato. Ordine e password saranno ripristinati; il contenuto attuale sarà sostituito.'],
+nl:['Mijn wachtwoordboek','Instellingen','Terug','Taal','Archief opslaan','Archiefbestand opslaan','Exporteren / delen','Archief importeren','Archiefbestand importeren','GitHub-repository','Verwijderen','Bewerken','Annuleren','Nieuw project','Project bewerken','Projectnaam','Categorie','Pictogram','Projectnotitie','Project opslaan','Account toevoegen','Account bewerken','Opslaan','Vaknaam','Inlogmethode','Account / e-mail / telefoon','Wachtwoord','URL','Notitie','Tonen','Verbergen','Kopiëren','Details','Naamloos','Andere','Sla alle projecten en wachtwoorden op in een versleuteld .pbk-bestand. {p} projecten, {n} accounts.','Importeer een opgeslagen .pbk-bestand. Volgorde en wachtwoorden worden hersteld; huidige inhoud wordt vervangen.'],
+pl:['Moja książka haseł','Ustawienia','Wstecz','Język','Zapisz archiwum','Zapisz plik archiwum','Eksportuj / udostępnij','Importuj archiwum','Importuj plik archiwum','Repozytorium GitHub','Usuń','Edytuj','Anuluj','Nowy projekt','Edytuj projekt','Nazwa projektu','Kategoria','Ikona','Notatka projektu','Zapisz projekt','Dodaj konto','Edytuj konto','Zapisz','Nazwa pola','Metoda logowania','Konto / e-mail / telefon','Hasło','URL','Notatka','Pokaż','Ukryj','Kopiuj','Szczegóły','Bez nazwy','Inne','Zapisz wszystkie projekty i hasła w zaszyfrowanym pliku .pbk. {p} projektów, {n} kont.','Importuj zapisany plik .pbk. Kolejność i hasła zostaną przywrócone; bieżąca zawartość zostanie zastąpiona.'],
+tr:['Şifre defterim','Ayarlar','Geri','Dil','Arşivi kaydet','Arşiv dosyasını kaydet','Dışa aktar / paylaş','Arşivi içe aktar','Arşiv dosyasını içe aktar','GitHub deposu','Sil','Düzenle','İptal','Yeni proje','Projeyi düzenle','Proje adı','Kategori','Simge','Proje notu','Projeyi kaydet','Hesap ekle','Hesabı düzenle','Kaydet','Kutu adı','Giriş yöntemi','Hesap / e-posta / telefon','Şifre','URL','Not','Göster','Gizle','Kopyala','Ayrıntılar','Adsız','Diğer','Tüm projeleri ve şifreleri şifreli bir .pbk dosyasına kaydedin. {p} proje, {n} hesap.','Kaydedilmiş bir .pbk dosyasını içe aktarın. Sıra ve şifreler geri yüklenir; geçerli içerik değiştirilir.'],
+ru:['Моя книга паролей','Настройки','Назад','Язык','Сохранить архив','Сохранить файл архива','Экспорт / поделиться','Импорт архива','Импортировать файл архива','Репозиторий GitHub','Удалить','Изменить','Отмена','Новый проект','Изменить проект','Название проекта','Категория','Значок','Заметка проекта','Сохранить проект','Добавить аккаунт','Изменить аккаунт','Сохранить','Название блока','Способ входа','Аккаунт / e-mail / телефон','Пароль','URL','Заметка','Показать','Скрыть','Копировать','Подробности','Без названия','Другое','Сохраните все проекты и пароли в зашифрованный файл .pbk. Проектов: {p}, аккаунтов: {n}.','Импортируйте сохранённый файл .pbk. Порядок и пароли восстановятся; текущее содержимое будет заменено.'],
+uk:['Моя книга паролів','Налаштування','Назад','Мова','Зберегти архів','Зберегти файл архіву','Експорт / поділитися','Імпорт архіву','Імпортувати файл архіву','Репозиторій GitHub','Видалити','Редагувати','Скасувати','Новий проєкт','Редагувати проєкт','Назва проєкту','Категорія','Значок','Нотатка проєкту','Зберегти проєкт','Додати обліковий запис','Редагувати обліковий запис','Зберегти','Назва блоку','Спосіб входу','Обліковий запис / e-mail / телефон','Пароль','URL','Нотатка','Показати','Сховати','Копіювати','Деталі','Без назви','Інше','Збережіть усі проєкти й паролі в зашифрований файл .pbk. Проєктів: {p}, облікових записів: {n}.','Імпортуйте збережений файл .pbk. Порядок і паролі відновляться; поточний вміст буде замінено.'],
+ar:['دفتر كلمات المرور','الإعدادات','رجوع','اللغة','حفظ الأرشيف','حفظ ملف الأرشيف','تصدير / مشاركة','استيراد الأرشيف','استيراد ملف الأرشيف','مستودع GitHub','حذف','تعديل','إلغاء','مشروع جديد','تعديل المشروع','اسم المشروع','الفئة','الأيقونة','ملاحظة المشروع','حفظ المشروع','إضافة حساب','تعديل الحساب','حفظ','اسم المربع','طريقة تسجيل الدخول','الحساب / البريد / الهاتف','كلمة المرور','الرابط','ملاحظة','إظهار','إخفاء','نسخ','التفاصيل','بدون اسم','أخرى','احفظ كل المشاريع وكلمات المرور في ملف .pbk مشفر. {p} مشروع، {n} حساب.','استورد ملف .pbk محفوظًا. سيتم استعادة الترتيب وكلمات المرور واستبدال المحتوى الحالي.'],
+hi:['मेरी पासवर्ड पुस्तक','सेटिंग्स','वापस','भाषा','आर्काइव सहेजें','आर्काइव फ़ाइल सहेजें','निर्यात / साझा करें','आर्काइव आयात करें','आर्काइव फ़ाइल आयात करें','GitHub रिपॉज़िटरी','हटाएँ','बदलें','रद्द करें','नया प्रोजेक्ट','प्रोजेक्ट बदलें','प्रोजेक्ट का नाम','श्रेणी','आइकन','प्रोजेक्ट नोट','प्रोजेक्ट सहेजें','खाता जोड़ें','खाता बदलें','सहेजें','बॉक्स का नाम','लॉगिन तरीका','खाता / ईमेल / फ़ोन','पासवर्ड','URL','नोट','दिखाएँ','छिपाएँ','कॉपी करें','विवरण','बिना नाम','अन्य','सभी प्रोजेक्ट और पासवर्ड एन्क्रिप्टेड .pbk फ़ाइल में सहेजें। {p} प्रोजेक्ट, {n} खाते।','सहेजी गई .pbk फ़ाइल आयात करें। क्रम और पासवर्ड बहाल होंगे; वर्तमान सामग्री बदल जाएगी।'],
+bn:['আমার পাসওয়ার্ড বই','সেটিংস','ফিরে যান','ভাষা','আর্কাইভ সংরক্ষণ','আর্কাইভ ফাইল সংরক্ষণ','রপ্তানি / শেয়ার','আর্কাইভ আমদানি','আর্কাইভ ফাইল আমদানি','GitHub রিপোজিটরি','মুছুন','সম্পাদনা','বাতিল','নতুন প্রকল্প','প্রকল্প সম্পাদনা','প্রকল্পের নাম','বিভাগ','আইকন','প্রকল্পের নোট','প্রকল্প সংরক্ষণ','অ্যাকাউন্ট যোগ','অ্যাকাউন্ট সম্পাদনা','সংরক্ষণ','বাক্সের নাম','লগইন পদ্ধতি','অ্যাকাউন্ট / ইমেল / ফোন','পাসওয়ার্ড','URL','নোট','দেখান','লুকান','কপি','বিবরণ','নামহীন','অন্যান্য','সব প্রকল্প ও পাসওয়ার্ড এনক্রিপ্ট করা .pbk ফাইলে সংরক্ষণ করুন। {p} প্রকল্প, {n} অ্যাকাউন্ট।','সংরক্ষিত .pbk ফাইল আমদানি করুন। ক্রম ও পাসওয়ার্ড ফিরে আসবে; বর্তমান বিষয়বস্তু বদলে যাবে।'],
+ur:['میری پاس ورڈ کتاب','ترتیبات','واپس','زبان','آرکائیو محفوظ کریں','آرکائیو فائل محفوظ کریں','برآمد / شیئر','آرکائیو درآمد کریں','آرکائیو فائل درآمد کریں','GitHub ذخیرہ','حذف کریں','ترمیم','منسوخ','نیا منصوبہ','منصوبہ ترمیم','منصوبے کا نام','زمرہ','آئیکن','منصوبے کا نوٹ','منصوبہ محفوظ کریں','اکاؤنٹ شامل کریں','اکاؤنٹ ترمیم','محفوظ کریں','باکس کا نام','لاگ ان طریقہ','اکاؤنٹ / ای میل / فون','پاس ورڈ','URL','نوٹ','دکھائیں','چھپائیں','کاپی','تفصیلات','بے نام','دیگر','تمام منصوبے اور پاس ورڈ خفیہ .pbk فائل میں محفوظ کریں۔ {p} منصوبے، {n} اکاؤنٹ۔','محفوظ شدہ .pbk فائل درآمد کریں۔ ترتیب اور پاس ورڈ بحال ہوں گے؛ موجودہ مواد بدل جائے گا۔'],
+th:['สมุดรหัสผ่านของฉัน','การตั้งค่า','กลับ','ภาษา','บันทึกไฟล์เก็บ','บันทึกไฟล์เก็บ','ส่งออก / แชร์','นำเข้าไฟล์เก็บ','นำเข้าไฟล์เก็บ','ที่เก็บ GitHub','ลบ','แก้ไข','ยกเลิก','โปรเจกต์ใหม่','แก้ไขโปรเจกต์','ชื่อโปรเจกต์','หมวดหมู่','ไอคอน','โน้ตโปรเจกต์','บันทึกโปรเจกต์','เพิ่มบัญชี','แก้ไขบัญชี','บันทึก','ชื่อกล่อง','วิธีเข้าสู่ระบบ','บัญชี / อีเมล / โทรศัพท์','รหัสผ่าน','URL','โน้ต','แสดง','ซ่อน','คัดลอก','รายละเอียด','ไม่มีชื่อ','อื่น ๆ','บันทึกโปรเจกต์และรหัสผ่านทั้งหมดลงไฟล์ .pbk ที่เข้ารหัส {p} โปรเจกต์ {n} บัญชี','นำเข้าไฟล์ .pbk ที่บันทึกไว้ ลำดับและรหัสผ่านจะกลับมา และแทนที่เนื้อหาปัจจุบัน'],
+vi:['Sổ mật khẩu của tôi','Cài đặt','Quay lại','Ngôn ngữ','Lưu lưu trữ','Lưu tệp lưu trữ','Xuất / chia sẻ','Nhập lưu trữ','Nhập tệp lưu trữ','Kho GitHub','Xóa','Sửa','Hủy','Dự án mới','Sửa dự án','Tên dự án','Danh mục','Biểu tượng','Ghi chú dự án','Lưu dự án','Thêm tài khoản','Sửa tài khoản','Lưu','Tên hộp','Phương thức đăng nhập','Tài khoản / email / điện thoại','Mật khẩu','URL','Ghi chú','Hiện','Ẩn','Sao chép','Chi tiết','Chưa đặt tên','Khác','Lưu mọi dự án và mật khẩu vào tệp .pbk đã mã hóa. {p} dự án, {n} tài khoản.','Nhập tệp .pbk đã lưu. Thứ tự và mật khẩu sẽ được khôi phục; nội dung hiện tại sẽ bị thay thế.'],
+id:['Buku kata sandi saya','Pengaturan','Kembali','Bahasa','Simpan arsip','Simpan berkas arsip','Ekspor / bagikan','Impor arsip','Impor berkas arsip','Repositori GitHub','Hapus','Ubah','Batal','Proyek baru','Ubah proyek','Nama proyek','Kategori','Ikon','Catatan proyek','Simpan proyek','Tambah akun','Ubah akun','Simpan','Nama kotak','Metode masuk','Akun / email / telepon','Kata sandi','URL','Catatan','Tampilkan','Sembunyikan','Salin','Detail','Tanpa nama','Lainnya','Simpan semua proyek dan kata sandi ke berkas .pbk terenkripsi. {p} proyek, {n} akun.','Impor berkas .pbk tersimpan. Urutan dan kata sandi dipulihkan; isi saat ini diganti.'],
+ms:['Buku kata laluan saya','Tetapan','Kembali','Bahasa','Simpan arkib','Simpan fail arkib','Eksport / kongsi','Import arkib','Import fail arkib','Repositori GitHub','Padam','Edit','Batal','Projek baharu','Edit projek','Nama projek','Kategori','Ikon','Nota projek','Simpan projek','Tambah akaun','Edit akaun','Simpan','Nama kotak','Kaedah log masuk','Akaun / e-mel / telefon','Kata laluan','URL','Nota','Tunjuk','Sembunyi','Salin','Butiran','Tanpa nama','Lain-lain','Simpan semua projek dan kata laluan ke fail .pbk yang disulitkan. {p} projek, {n} akaun.','Import fail .pbk yang disimpan. Susunan dan kata laluan dipulihkan; kandungan semasa diganti.'],
+fil:['Aking aklat ng password','Mga setting','Bumalik','Wika','I-save ang archive','I-save ang archive file','I-export / ibahagi','I-import ang archive','I-import ang archive file','GitHub repository','Tanggalin','I-edit','Kanselahin','Bagong proyekto','I-edit ang proyekto','Pangalan ng proyekto','Kategorya','Icon','Tala ng proyekto','I-save ang proyekto','Magdagdag ng account','I-edit ang account','I-save','Pangalan ng kahon','Paraan ng pag-login','Account / email / telepono','Password','URL','Tala','Ipakita','Itago','Kopyahin','Detalye','Walang pangalan','Iba pa','I-save ang lahat ng proyekto at password sa naka-encrypt na .pbk file. {p} proyekto, {n} account.','I-import ang na-save na .pbk file. Maibabalik ang ayos at mga password; papalitan ang kasalukuyang laman.'],
+fa:['دفتر رمز عبور من','تنظیمات','بازگشت','زبان','ذخیره بایگانی','ذخیره فایل بایگانی','برون‌بری / اشتراک','درون‌بری بایگانی','درون‌بری فایل بایگانی','مخزن GitHub','حذف','ویرایش','لغو','پروژه جدید','ویرایش پروژه','نام پروژه','دسته','نماد','یادداشت پروژه','ذخیره پروژه','افزودن حساب','ویرایش حساب','ذخیره','نام کادر','روش ورود','حساب / ایمیل / تلفن','رمز عبور','نشانی','یادداشت','نمایش','پنهان','کپی','جزئیات','بدون نام','سایر','همه پروژه‌ها و رمزها را در فایل رمزگذاری‌شده .pbk ذخیره کنید. {p} پروژه، {n} حساب.','فایل .pbk ذخیره‌شده را وارد کنید. ترتیب و رمزها بازگردانده می‌شوند و محتوای فعلی جایگزین می‌شود.'],
+he:['ספר הסיסמאות שלי','הגדרות','חזרה','שפה','שמירת ארכיון','שמירת קובץ ארכיון','ייצוא / שיתוף','ייבוא ארכיון','ייבוא קובץ ארכיון','מאגר GitHub','מחיקה','עריכה','ביטול','פרויקט חדש','עריכת פרויקט','שם הפרויקט','קטגוריה','סמל','הערת פרויקט','שמירת פרויקט','הוספת חשבון','עריכת חשבון','שמירה','שם התיבה','שיטת כניסה','חשבון / דוא״ל / טלפון','סיסמה','כתובת','הערה','הצגה','הסתרה','העתקה','פרטים','ללא שם','אחר','שמירת כל הפרויקטים והסיסמאות בקובץ .pbk מוצפן. {p} פרויקטים, {n} חשבונות.','ייבוא קובץ .pbk שמור. הסדר והסיסמאות ישוחזרו; התוכן הנוכחי יוחלף.'],
+el:['Το βιβλίο κωδικών μου','Ρυθμίσεις','Πίσω','Γλώσσα','Αποθήκευση αρχείου','Αποθήκευση αρχείου','Εξαγωγή / κοινοποίηση','Εισαγωγή αρχείου','Εισαγωγή αρχείου','Αποθετήριο GitHub','Διαγραφή','Επεξεργασία','Ακύρωση','Νέο έργο','Επεξεργασία έργου','Όνομα έργου','Κατηγορία','Εικονίδιο','Σημείωση έργου','Αποθήκευση έργου','Προσθήκη λογαριασμού','Επεξεργασία λογαριασμού','Αποθήκευση','Όνομα πλαισίου','Μέθοδος σύνδεσης','Λογαριασμός / e-mail / τηλέφωνο','Κωδικός','URL','Σημείωση','Εμφάνιση','Απόκρυψη','Αντιγραφή','Λεπτομέρειες','Χωρίς όνομα','Άλλο','Αποθηκεύστε όλα τα έργα και τους κωδικούς σε κρυπτογραφημένο αρχείο .pbk. {p} έργα, {n} λογαριασμοί.','Εισαγάγετε αποθηκευμένο αρχείο .pbk. Η σειρά και οι κωδικοί θα αποκατασταθούν· το τρέχον περιεχόμενο θα αντικατασταθεί.'],
+cs:['Moje kniha hesel','Nastavení','Zpět','Jazyk','Uložit archiv','Uložit soubor archivu','Exportovat / sdílet','Importovat archiv','Importovat soubor archivu','Repozitář GitHub','Smazat','Upravit','Zrušit','Nový projekt','Upravit projekt','Název projektu','Kategorie','Ikona','Poznámka projektu','Uložit projekt','Přidat účet','Upravit účet','Uložit','Název pole','Způsob přihlášení','Účet / e-mail / telefon','Heslo','URL','Poznámka','Zobrazit','Skrýt','Kopírovat','Podrobnosti','Bez názvu','Jiné','Uložte všechny projekty a hesla do šifrovaného souboru .pbk. {p} projektů, {n} účtů.','Importujte uložený soubor .pbk. Pořadí a hesla se obnoví; současný obsah se nahradí.'],
+sv:['Min lösenordsbok','Inställningar','Tillbaka','Språk','Spara arkiv','Spara arkivfil','Exportera / dela','Importera arkiv','Importera arkivfil','GitHub-arkiv','Ta bort','Redigera','Avbryt','Nytt projekt','Redigera projekt','Projektnamn','Kategori','Ikon','Projektnotering','Spara projekt','Lägg till konto','Redigera konto','Spara','Rutnamn','Inloggningsmetod','Konto / e-post / telefon','Lösenord','URL','Notering','Visa','Dölj','Kopiera','Detaljer','Namnlös','Annat','Spara alla projekt och lösenord i en krypterad .pbk-fil. {p} projekt, {n} konton.','Importera en sparad .pbk-fil. Ordning och lösenord återställs; aktuellt innehåll ersätts.'],
+no:['Min passordbok','Innstillinger','Tilbake','Språk','Lagre arkiv','Lagre arkivfil','Eksporter / del','Importer arkiv','Importer arkivfil','GitHub-repositorium','Slett','Rediger','Avbryt','Nytt prosjekt','Rediger prosjekt','Prosjektnavn','Kategori','Ikon','Prosjektnotat','Lagre prosjekt','Legg til konto','Rediger konto','Lagre','Boksnavn','Innloggingsmetode','Konto / e-post / telefon','Passord','URL','Notat','Vis','Skjul','Kopier','Detaljer','Uten navn','Annet','Lagre alle prosjekter og passord i en kryptert .pbk-fil. {p} prosjekter, {n} kontoer.','Importer en lagret .pbk-fil. Rekkefølge og passord gjenopprettes; nåværende innhold erstattes.'],
+da:['Min adgangskodebog','Indstillinger','Tilbage','Sprog','Gem arkiv','Gem arkivfil','Eksporter / del','Importer arkiv','Importer arkivfil','GitHub-arkiv','Slet','Rediger','Annuller','Nyt projekt','Rediger projekt','Projektnavn','Kategori','Ikon','Projektnote','Gem projekt','Tilføj konto','Rediger konto','Gem','Boksnavn','Loginmetode','Konto / e-mail / telefon','Adgangskode','URL','Note','Vis','Skjul','Kopier','Detaljer','Uden navn','Andet','Gem alle projekter og adgangskoder i en krypteret .pbk-fil. {p} projekter, {n} konti.','Importer en gemt .pbk-fil. Rækkefølge og adgangskoder gendannes; nuværende indhold erstattes.'],
+fi:['Salasanakirjani','Asetukset','Takaisin','Kieli','Tallenna arkisto','Tallenna arkistotiedosto','Vie / jaa','Tuo arkisto','Tuo arkistotiedosto','GitHub-arkisto','Poista','Muokkaa','Peruuta','Uusi projekti','Muokkaa projektia','Projektin nimi','Luokka','Kuvake','Projektimuistiinpano','Tallenna projekti','Lisää tili','Muokkaa tiliä','Tallenna','Laatikon nimi','Kirjautumistapa','Tili / sähköposti / puhelin','Salasana','URL','Muistiinpano','Näytä','Piilota','Kopioi','Tiedot','Nimetön','Muu','Tallenna kaikki projektit ja salasanat salattuun .pbk-tiedostoon. {p} projektia, {n} tiliä.','Tuo tallennettu .pbk-tiedosto. Järjestys ja salasanat palautuvat; nykyinen sisältö korvataan.'],
+ro:['Cartea mea de parole','Setări','Înapoi','Limbă','Salvează arhiva','Salvează fișierul arhivă','Exportă / partajează','Importă arhiva','Importă fișierul arhivă','Depozit GitHub','Șterge','Editează','Anulează','Proiect nou','Editează proiectul','Numele proiectului','Categorie','Pictogramă','Nota proiectului','Salvează proiectul','Adaugă cont','Editează contul','Salvează','Numele casetei','Metodă de conectare','Cont / e-mail / telefon','Parolă','URL','Notă','Arată','Ascunde','Copiază','Detalii','Fără nume','Altul','Salvați toate proiectele și parolele într-un fișier .pbk criptat. {p} proiecte, {n} conturi.','Importați un fișier .pbk salvat. Ordinea și parolele vor fi restaurate; conținutul actual va fi înlocuit.'],
+hu:['Jelszókönnyvem','Beállítások','Vissza','Nyelv','Archívum mentése','Archívfájl mentése','Exportálás / megosztás','Archívum importálása','Archívfájl importálása','GitHub-tárhely','Törlés','Szerkesztés','Mégse','Új projekt','Projekt szerkesztése','Projekt neve','Kategória','Ikon','Projektjegyzet','Projekt mentése','Fiók hozzáadása','Fiók szerkesztése','Mentés','Doboz neve','Bejelentkezési mód','Fiók / e-mail / telefon','Jelszó','URL','Jegyzet','Mutatás','Elrejtés','Másolás','Részletek','Névtelen','Egyéb','Mentse az összes projektet és jelszót titkosított .pbk fájlba. {p} projekt, {n} fiók.','Importáljon egy mentett .pbk fájlt. A sorrend és a jelszavak visszaállnak; a jelenlegi tartalom lecserélődik.']
+};
+function t(key,vars){
+ var lang=state.lang||'zh';
+ var idx=LANGS.findIndex(function(l){return l[0]===lang;});
+ if(idx<0)idx=0;
+ var str=null;
+ if(EXTRA_I18N[lang]){
+  var ci=CORE_KEYS.indexOf(key);
+  if(ci>=0)str=EXTRA_I18N[lang][ci];
+ }
+ if(!str)str=(I18N[key]&&I18N[key][idx<8?idx:2])||key;
+ if(vars)Object.keys(vars).forEach(function(k){str=str.split('{'+k+'}').join(vars[k]);});
+ return str;
+}
+function headHtml(){
+ return '<h2><button class="pb-keybtn" id="pbKeyBtn" title="'+t('settings')+'" aria-label="'+t('settings')+'">🔐</button>'+t('app')+'</h2>';
+}
+
+var content=document.getElementById('pbContent'),mineBox=document.getElementById('pbMine');
+var topBar=document.getElementById('pbTopBar'),scrollBox=document.getElementById('pbBody'),scrollInner=document.getElementById('pbScrollInner');
+function save(){if(window.hatchWidget&&window.hatchWidget.setState)window.hatchWidget.setState(state);}
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function uid(){return 'id'+Date.now()+Math.floor(Math.random()*9999);}
+function project(){return state.projects.find(function(p){return p.id===state.selectedId;});}
+function go(view,id,opts){
+ opts=opts||{};
+ state.view=view;if(id!==undefined)state.selectedId=id;save();render();scrollBox.scrollTop=0;
+ content.classList.remove('pb-anim');void content.offsetWidth;content.classList.add('pb-anim');
+ if(!opts.pop&&window.history&&history.pushState){
+  var hs={pbView:view,pbId:state.selectedId||null};
+  try{
+   if(opts.replace)history.replaceState(hs,'');
+   else history.pushState(hs,'');
+  }catch(e){}
+ }
+}
+window.addEventListener('popstate',function(e){
+ closeProjectDrawer();
+ document.querySelectorAll('.pb-item.pb-delete-mode').forEach(function(x){resetChev(x);});
+ editingProjectIndex=null;editingLoginIndex=null;
+ var hs=e.state;
+ if(hs&&hs.pbView){
+  go(hs.pbView,hs.pbId===null?undefined:hs.pbId,{pop:true});
+ }else{
+  go('list',undefined,{pop:true});
+ }
+});
+function render(){
+ document.querySelector('.pb').setAttribute('dir',['ar','ur','fa','he'].indexOf(state.lang||'zh')>=0?'rtl':'ltr');
+ var head=document.getElementById('pbHead');
+ if(!head.classList.contains('trash'))head.innerHTML=headHtml();
+ var fab=document.getElementById('pbNew');fab.title=t('addAccount');fab.setAttribute('aria-label',t('addAccount'));
+ fab.style.display=(state.view==='list')?'flex':'none';
+ if(state.view!=='list'){mineBox.innerHTML='';topBar.innerHTML='';}
+ if(state.view==='list')return renderList();
+ if(state.view==='newProject')return renderProjectForm();
+ if(state.view==='newLogin')return renderLoginForm();
+ if(state.view==='settings')return renderSettings();
+ if(state.view==='editProject')return renderProjectForm();
+ if(state.view==='editLogin')return renderLoginForm();
+}
+function card(p){
+ return '<div class="pb-card" data-open="'+p.id+'"><div class="pb-row"><div class="pb-icon">'+esc(p.icon||'🔑')+'</div><div class="pb-grow"><div class="pb-name">'+esc(p.name)+'</div><div class="pb-sub"><span class="pb-tag">'+esc(p.cat)+'</span>'+p.logins.length+' 条账号</div></div><div>›</div></div></div>';
+}
+function line(k,v){return v?'<div class="pb-line"><span class="pb-k">'+esc(k)+'</span><br>'+esc(v)+'</div>':'';}
+function arr(v){return Array.isArray(v)?v:(v?[v]:[]);}
+function lineList(k,vals){
+ vals=arr(vals).filter(Boolean);
+ return vals.length?'<div class="pb-line"><span class="pb-k">'+esc(k)+'</span><br>'+vals.map(esc).join('<br>')+'</div>':'';
+}
+
+var ICON_DEFS={
+ key:{c:'#7c5cff',p:'<circle cx="36" cy="36" r="15"/><path d="M47 47L72 72M60 60l10-10M70 70l9-9"/>'},
+ mail:{c:'#38bdf8',p:'<rect x="20" y="29" width="60" height="42" rx="8"/><path d="M22 33l28 22 28-22"/>'},
+ phone:{c:'#34c759',p:'<rect x="34" y="16" width="32" height="68" rx="9"/><path d="M43 73h14"/>'},
+ globe:{c:'#ff9500',p:'<circle cx="50" cy="50" r="31"/><ellipse cx="50" cy="50" rx="14" ry="31"/><path d="M19 50h62M25 33h50M25 67h50"/>'},
+ game:{c:'#f2547d',p:'<rect x="16" y="31" width="68" height="38" rx="19"/><path d="M33 42v16M25 50h16"/><circle cx="64" cy="44" r="3.5" fill="#fff" stroke="none"/><circle cx="73" cy="54" r="3.5" fill="#fff" stroke="none"/>'},
+ bank:{c:'#007aff',p:'<path d="M18 38L50 18l32 20"/><path d="M27 48v24M50 48v24M73 48v24M18 82h64"/>'},
+ cart:{c:'#af52de',p:'<path d="M14 24h10l8 42h42l8-30H28"/><circle cx="36" cy="80" r="5" fill="#fff" stroke="none"/><circle cx="68" cy="80" r="5" fill="#fff" stroke="none"/>'},
+ chat:{c:'#ff3b30',p:'<path d="M22 24h56a8 8 0 0 1 8 8v28a8 8 0 0 1-8 8H42l-16 14V32a8 8 0 0 1 8-8z" transform="translate(-6 -4)"/><circle cx="35" cy="42" r="4" fill="#fff" stroke="none"/><circle cx="50" cy="42" r="4" fill="#fff" stroke="none"/><circle cx="65" cy="42" r="4" fill="#fff" stroke="none"/>'},
+ star:{c:'#ffcc00',p:'<path d="M50 16l10 22 24 3-17 16 4 24-21-12-21 12 4-24L16 41l24-3z" fill="#fff" stroke="none"/>'},
+ lock:{c:'#5ac8fa',p:'<path d="M34 44V34a16 16 0 0 1 32 0v10"/><rect x="24" y="44" width="52" height="40" rx="9"/><circle cx="50" cy="62" r="5" fill="#fff" stroke="none"/><path d="M50 66v8"/>'}
+};
+var EMOJI_ICON={'🔑':'key','📧':'mail','📱':'phone','🌐':'globe','🎮':'game','🏦':'bank','🛒':'cart','💬':'chat','⭐':'star','🔐':'lock'};
+function iconKind(icon){return ICON_DEFS[icon]?icon:(EMOJI_ICON[icon]||null);}
+function iconHtml(proj){
+ var icon=proj&&proj.icon;
+ if(icon&&icon.indexOf('custom:')===0){
+  var found=(state.customIcons||[]).find(function(c){return c.id===icon.slice(7);});
+  if(found)return '<img class="pb-picon" src="'+found.src+'" alt="">';
+ }
+ var kind=iconKind(icon);
+ if(kind){
+  var d=ICON_DEFS[kind];
+  return '<svg class="pb-picon" viewBox="0 0 100 100" aria-hidden="true"><rect x="2" y="2" width="96" height="96" rx="26" fill="'+d.c+'"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">'+d.p+'</g></svg>';
+ }
+ var letter=esc(String((proj&&proj.name)||'?').trim().charAt(0)||'?');
+ var colors=['#7c5cff','#38bdf8','#34c759','#ff9500','#f2547d','#007aff','#af52de'];
+ var sum=0,name=String((proj&&proj.name)||'');
+ for(var i=0;i<name.length;i++)sum+=name.charCodeAt(i);
+ return '<span class="pb-lettericon" style="background:'+colors[sum%colors.length]+'">'+letter+'</span>';
+}
+function loginCards(p){
+ if(!p.logins.length)return '<p class="pb-sub">'+t('emptyProject')+'</p>';
+ return p.logins.map(function(l){
+  var open=(expanded[l.id]===true);
+  var html='<div class="pb-item" data-toggle="'+l.id+'" data-openstate="'+(open?1:0)+'">'+
+   '<span class="pb-grow t">'+esc(l.name||t('unnamed'))+'</span>'+
+   '<span class="pb-chev" style="transform:rotate('+(open?-90:90)+'deg)">›</span></div>';
+  if(open){
+   html+='<div class="pb-detail">'+(l.boxes||[]).map(function(b){
+    var titles=arr(b.title).filter(Boolean);
+    var passwords=arr(b.password).filter(Boolean);
+    var passHtml=passwords.length?passwords.map(function(pw,i){
+      var key=b.id+'-'+i;
+      return '<div class="pb-line"><span class="pb-k">'+t('password')+(passwords.length>1?(i+1):'')+'</span><br>'+
+       (shown[key]?esc(pw):'••••••••')+
+       ' <button class="pb-btn2 pb-small" data-show="'+key+'">'+(shown[key]?'隐藏':'显示')+'</button>'+
+       ' <button class="pb-btn2 pb-small" data-copy="'+esc(pw)+'">'+t('copy')+'</button></div>';
+    }).join(''):'<div class="pb-line"><span class="pb-k">'+t('password')+'</span><br>'+t('noPassword')+'</div>';
+    return '<div class="pb-subbox"><b>'+esc(titles.join(' / ')||t('detail'))+'</b>'+
+     lineList(t('method'),b.method)+lineList(t('accountShort'),b.account)+passHtml+
+     lineList(t('url'),b.url)+lineList(t('remark'),b.remark)+'</div>';
+   }).join('')+
+   (l.custom||[]).map(function(c){return line(c.k,c.v);}).join('')+'</div>';
+  }
+  return html;
+ }).join('');
+}
+function selectProject(i){state.idx=i;query='';save();renderList();}
+function searchText(x){
+ return (x.name+' '+x.cat+' '+x.note+' '+x.logins.map(function(l){
+  return l.name+' '+(l.boxes||[]).map(function(b){return arr(b.title).join(' ')+' '+arr(b.method).join(' ')+' '+arr(b.account).join(' ')+' '+arr(b.url).join(' ')+' '+arr(b.remark).join(' ');}).join(' ');
+ }).join(' ')).toLowerCase();
+}
+
+var suppressClickUntil=0;
+function setTrash(on,hot){
+ var head=document.getElementById('pbHead');
+ if(on){
+  head.classList.add('trash');
+  head.classList.toggle('hot',!!hot);
+  head.innerHTML='<div class="pb-trash">'+TRASH_SVG+t('delete')+'</div>';
+ }else{
+  head.classList.remove('trash','hot');
+  head.innerHTML=headHtml();
+ }
+}
+function overTrash(e){
+ var r=document.getElementById('pbHead').getBoundingClientRect();
+ return e.clientX>=r.left-10&&e.clientX<=r.right+10&&e.clientY>=r.top-10&&e.clientY<=r.bottom+14;
+}
+
+var bodyAnimId=null;
+function springInner(){
+ scrollInner.style.transition='transform .7s cubic-bezier(.22,1.45,.36,1)';
+ scrollInner.style.transform='translateY(0)';
+ setTimeout(function(){scrollInner.style.transition='';scrollInner.style.transform='';},720);
+}
+function momentumBody(fingerVel){
+ var v=-fingerVel;
+ if(Math.abs(v)<0.18)return;
+ if(bodyAnimId)cancelAnimationFrame(bodyAnimId);
+ var last=performance.now();
+ function step(now){
+  var dt=Math.min(32,now-last);last=now;
+  var maxScroll=Math.max(0,scrollBox.scrollHeight-scrollBox.clientHeight);
+  var next=scrollBox.scrollTop+v*dt;
+  if(next<=0||next>=maxScroll){
+   scrollBox.scrollTop=Math.max(0,Math.min(maxScroll,next));
+   var bounce=Math.max(-42,Math.min(42,-v*24));
+   scrollInner.style.transition='none';
+   scrollInner.style.transform='translateY('+bounce+'px)';
+   requestAnimationFrame(springInner);
+   return;
+  }
+  scrollBox.scrollTop=next;
+  v*=Math.pow(0.94,dt/16.7);
+  if(Math.abs(v)>0.02)bodyAnimId=requestAnimationFrame(step);
+ }
+ bodyAnimId=requestAnimationFrame(step);
+}
+function applyBodyDrag(startScroll,dy){
+ var maxScroll=Math.max(0,scrollBox.scrollHeight-scrollBox.clientHeight);
+ var target=startScroll-dy,overY=0;
+ if(target<0){scrollBox.scrollTop=0;overY=Math.min(80,-target*0.35);}
+ else if(target>maxScroll){scrollBox.scrollTop=maxScroll;overY=-Math.min(80,(target-maxScroll)*0.35);}
+ else scrollBox.scrollTop=target;
+ scrollInner.style.transform=overY?('translateY('+overY+'px)'):'';
+ return overY;
+}
+function bindDrag(el,opts){
+ el.addEventListener('contextmenu',function(e){e.preventDefault();});
+ el.addEventListener('pointerdown',function(e){
+  if(e.button!==undefined&&e.button!==0)return;
+  var startX=e.clientX,startY=e.clientY,active=false,clone=null,offX=0,offY=0,hot=false,scrollMode=null,prevX=startX,prevY=startY,startScrollTop=scrollBox.scrollTop,overY=0,fingerVelY=0,lastTY=performance.now();
+  if(bodyAnimId)cancelAnimationFrame(bodyAnimId);
+  scrollInner.style.transition='';scrollInner.style.transform='';
+  try{el.setPointerCapture(e.pointerId);}catch(err){}
+  var touchMove=function(ev){if(active)ev.preventDefault();};
+  el.addEventListener('touchmove',touchMove,{passive:false});
+  var timer=setTimeout(activate,380);
+  function activate(){
+   if(el.dataset.swiping==='1')return;
+   active=true;
+   suppressClickUntil=Date.now()+800;
+   if(navigator.vibrate)navigator.vibrate(30);
+   var r=el.getBoundingClientRect();
+   offX=startX-r.left;offY=startY-r.top;
+   clone=el.cloneNode(true);
+   clone.classList.add('pb-clone');
+   clone.style.left=r.left+'px';clone.style.top=r.top+'px';
+   clone.style.width=r.width+'px';clone.style.height=r.height+'px';
+   document.body.appendChild(clone);
+   el.style.opacity='.35';
+   setTrash(true,false);
+   if(opts.onActivate)opts.onActivate();
+  }
+  function move(ev){
+   if(!active){
+    var dx=ev.clientX-startX,dy=ev.clientY-startY;
+    if(!scrollMode&&Math.max(Math.abs(dx),Math.abs(dy))>10){
+     scrollMode=Math.abs(dy)>=Math.abs(dx)?'y':'x';
+     clearTimeout(timer);
+     suppressClickUntil=Date.now()+500;
+    }
+    if(scrollMode==='y'){
+     var nowY=performance.now(),dtY=Math.max(1,nowY-lastTY);
+     fingerVelY=fingerVelY*0.7+((ev.clientY-prevY)/dtY)*0.3;
+     lastTY=nowY;
+     overY=applyBodyDrag(startScrollTop,dy);
+    }
+    prevX=ev.clientX;prevY=ev.clientY;
+    return;
+   }
+   ev.preventDefault();
+   clone.style.left=(ev.clientX-offX)+'px';
+   clone.style.top=(ev.clientY-offY)+'px';
+   hot=overTrash(ev);
+   setTrash(true,hot);
+   if(opts.onMove)opts.onMove(ev,hot);
+  }
+  function up(ev){
+   var wasActive=active,wasHot=hot,wasScroll=scrollMode;
+   cleanup();
+   if(!wasActive&&wasScroll==='y'){
+    if(overY)springInner();else momentumBody(fingerVelY);
+   }
+   if(wasActive){
+    suppressClickUntil=Date.now()+500;
+    if(ev.type==='pointercancel'){if(opts.onCancel)opts.onCancel();}
+    else if(wasHot){if(opts.onTrash)opts.onTrash();}
+    else if(opts.onDrop)opts.onDrop(ev);
+   }
+  }
+  function cleanup(){
+   clearTimeout(timer);
+   el.removeEventListener('touchmove',touchMove);
+   window.removeEventListener('pointermove',move);
+   window.removeEventListener('pointerup',up);
+   window.removeEventListener('pointercancel',up);
+   if(clone)clone.remove();
+   el.style.opacity='';
+   if(active)setTrash(false,false);
+   active=false;
+  }
+  window.addEventListener('pointermove',move,{passive:false});
+  window.addEventListener('pointerup',up);
+  window.addEventListener('pointercancel',up);
+ });
+}
+
+
+function resetChev(el){
+ var chev=el.querySelector('.pb-chev');if(!chev)return;
+ chev.classList.remove('pb-chev-del','pb-actions');chev.textContent='›';
+ chev.style.transform='rotate('+(el.dataset.openstate==='1'?-90:90)+'deg)';
+ el.classList.remove('pb-delete-mode');
+}
+
+var deleteCancelBound=false;
+function bindDeleteCancel(){
+ if(deleteCancelBound)return;deleteCancelBound=true;
+ document.addEventListener('pointerdown',function(e){
+  var modes=document.querySelectorAll('.pb-item.pb-delete-mode');
+  if(!modes.length)return;
+  if(e.target.closest&&e.target.closest('.pb-act'))return;
+  var onItem=e.target.closest&&e.target.closest('.pb-item.pb-delete-mode');
+  modes.forEach(function(x){resetChev(x);});
+  if(onItem)suppressClickUntil=Date.now()+500;
+ },true);
+}
+function showItemActions(chev){
+ if(chev.classList.contains('pb-actions'))return;
+ chev.classList.remove('pb-chev-del');
+ chev.classList.add('pb-actions');
+ chev.style.transform='none';
+ chev.innerHTML='<button class="pb-act pb-act-del" data-act="del">'+t('delete')+'</button><button class="pb-act pb-act-edit" data-act="edit">'+t('edit')+'</button>';
+}
+function bindSwipeDelete(el,handlers){
+ var chev=el.querySelector('.pb-chev');
+ bindDeleteCancel();
+ chev.addEventListener('click',function(e){
+  if(!el.classList.contains('pb-delete-mode'))return;
+  var btn=e.target.closest&&e.target.closest('[data-act]');
+  if(!btn)return;
+  e.stopPropagation();e.preventDefault();
+  if(btn.dataset.act==='del')handlers.onDelete();
+  else handlers.onModify();
+ },true);
+ el.addEventListener('pointerdown',function(e){
+  if(e.button!==undefined&&e.button!==0)return;
+  var startX=e.clientX,startY=e.clientY,swiping=false,maxDx=0,curX=0;
+  function move(ev){
+   var dx=ev.clientX-startX,dy=ev.clientY-startY;
+   if(!swiping){
+    if(dx<-12&&Math.abs(dx)>Math.abs(dy)*1.2){
+     swiping=true;el.dataset.swiping='1';
+     suppressClickUntil=Date.now()+800;
+     el.classList.remove('pb-rebound');el.style.transition='none';
+     document.querySelectorAll('.pb-item.pb-delete-mode').forEach(function(x){if(x!==el)resetChev(x);});
+    }else return;
+   }
+   ev.preventDefault();
+   maxDx=Math.max(maxDx,Math.abs(dx));
+   curX=Math.max(-84,Math.min(dx*0.75,0));
+   el.style.transform='translateX('+curX+'px)';
+   if(dx<-28){
+    showItemActions(chev);
+   }else if(!el.classList.contains('pb-delete-mode')){
+    resetChev(el);
+   }
+  }
+  function up(){
+   window.removeEventListener('pointermove',move);
+   window.removeEventListener('pointerup',up);
+   window.removeEventListener('pointercancel',up);
+   if(!swiping)return;
+   suppressClickUntil=Date.now()+500;
+   el.style.setProperty('--swipe-x',curX+'px');
+   el.style.transition='';el.style.transform='';
+   el.classList.remove('pb-rebound');void el.offsetWidth;
+   el.classList.add('pb-rebound');
+   if(maxDx>=48){
+    el.classList.add('pb-delete-mode');
+    showItemActions(chev);
+    if(navigator.vibrate)navigator.vibrate(20);
+   }else{
+    setTimeout(function(){if(!el.classList.contains('pb-delete-mode'))resetChev(el);},350);
+   }
+   setTimeout(function(){el.classList.remove('pb-rebound');delete el.dataset.swiping;},920);
+  }
+  window.addEventListener('pointermove',move,{passive:false});
+  window.addEventListener('pointerup',up);
+  window.addEventListener('pointercancel',up);
+ });
+}
+
+var projectDrawer=null;
+function closeProjectDrawer(){
+ if(!projectDrawer)return;
+ if(projectDrawer.chip)projectDrawer.chip.classList.remove('drawer-open');
+ projectDrawer.wrap.remove();
+ document.removeEventListener('pointerdown',projectDrawer.outside,true);
+ document.removeEventListener('scroll',projectDrawer.onScroll,true);
+ projectDrawer=null;
+}
+function showProjectDrawer(chip,ci){
+ closeProjectDrawer();
+ chip.classList.add('drawer-open','pb-shake');
+ setTimeout(function(){chip.classList.remove('pb-shake');},500);
+ var rect=chip.getBoundingClientRect();
+ var wrap=document.createElement('div');
+ wrap.className='pb-drawer-wrap';
+ wrap.style.left=rect.left+'px';
+ wrap.style.width=rect.width+'px';
+ wrap.style.top=(rect.top-34)+'px';
+ wrap.style.height='34px';
+ var btn=document.createElement('button');
+ btn.className='pb-drawer-btn';
+ btn.textContent=t('delete');
+ btn.onclick=function(){
+  var proj=state.projects[ci];
+  closeProjectDrawer();
+  if(proj)showConfirm({title:t('delProject'),msg:t('confirmDelProject',{name:proj.name}),okText:t('delete'),onOk:function(){
+   state.projects.splice(ci,1);
+   if(state.idx>=state.projects.length)state.idx=Math.max(0,state.projects.length-1);
+   save();renderList();
+  }});
+ };
+ var editBtn=document.createElement('button');
+ editBtn.className='pb-drawer-btn pb-drawer-edit';
+ editBtn.textContent=t('edit');
+ editBtn.onclick=function(){
+  closeProjectDrawer();
+  editingProjectIndex=ci;
+  go('editProject');
+ };
+ wrap.appendChild(btn);
+ wrap.appendChild(editBtn);
+ document.body.appendChild(wrap);
+ setTimeout(function(){wrap.classList.add('open');},200);
+ var outside=function(e){
+  if(wrap.contains(e.target))return;
+  if(e.target.closest&&e.target.closest('[data-chip]'))suppressClickUntil=Date.now()+500;
+  closeProjectDrawer();
+ };
+ var onScroll=function(){closeProjectDrawer();};
+ projectDrawer={wrap:wrap,chip:chip,outside:outside,onScroll:onScroll};
+ setTimeout(function(){
+  document.addEventListener('pointerdown',outside,true);
+  document.addEventListener('scroll',onScroll,true);
+ },0);
+}
+var stripAnimId=null;
+function bindProjectLongPress(chip,ci){
+ chip.addEventListener('contextmenu',function(e){e.preventDefault();});
+ chip.addEventListener('pointerdown',function(e){
+  if(e.button!==undefined&&e.button!==0)return;
+  var startX=e.clientX,startY=e.clientY;
+  var active=false,dragging=false,clone=null,offX=0,offY=0,hot=false;
+  var targetIndex=ci,lastX=startX,scrollTimer=null,scrollMode=null,prevX=startX,prevY=startY;
+  var strip=chip.parentElement;
+  var startScroll=strip.scrollLeft,overX=0,fingerVel=0,lastT=performance.now();
+  if(stripAnimId)cancelAnimationFrame(stripAnimId);
+  strip.style.transition='';strip.style.transform='';
+  try{chip.setPointerCapture(e.pointerId);}catch(err){}
+  var touchMove=function(ev){if(active)ev.preventDefault();};
+  chip.addEventListener('touchmove',touchMove,{passive:false});
+  var timer=setTimeout(activate,380);
+  function activate(){
+   active=true;
+   suppressClickUntil=Date.now()+800;
+   if(navigator.vibrate)navigator.vibrate(30);
+   showProjectDrawer(chip,ci);
+   setTrash(true,false);
+  }
+  function startDrag(ev){
+   dragging=true;
+   closeProjectDrawer();
+   var r=chip.getBoundingClientRect();
+   offX=startX-r.left;offY=startY-r.top;
+   clone=chip.cloneNode(true);
+   clone.classList.remove('drawer-open','pb-shake');
+   clone.classList.add('pb-clone');
+   clone.style.left=r.left+'px';clone.style.top=r.top+'px';
+   clone.style.width=r.width+'px';clone.style.height=r.height+'px';
+   document.body.appendChild(clone);
+   chip.style.opacity='.25';
+   scrollTimer=setInterval(function(){
+    if(!dragging)return;
+    var sr=strip.getBoundingClientRect();
+    if(lastX<sr.left+38)strip.scrollLeft-=7;
+    else if(lastX>sr.right-38)strip.scrollLeft+=7;
+    else return;
+    updateTarget(lastX);
+   },30);
+  }
+  function updateTarget(clientX){
+   var chips=strip.querySelectorAll('[data-chip]');
+   var sr=strip.getBoundingClientRect();
+   var pos=chips.length;
+   for(var i=0;i<chips.length;i++){
+    var center=sr.left+(chips[i].offsetLeft-strip.scrollLeft)+chips[i].offsetWidth/2;
+    if(clientX<center){pos=i;break;}
+   }
+   targetIndex=(pos>ci)?pos-1:pos;
+   var shift=chip.offsetWidth+8;
+   chips.forEach(function(c,i){
+    if(i===ci){c.style.transform='';return;}
+    if(ci<targetIndex&&i>ci&&i<=targetIndex)c.style.transform='translateX('+(-shift)+'px)';
+    else if(ci>targetIndex&&i<ci&&i>=targetIndex)c.style.transform='translateX('+shift+'px)';
+    else c.style.transform='';
+   });
+  }
+  function move(ev){
+   lastX=ev.clientX;
+   if(!active){
+    var dx=ev.clientX-startX,dy=ev.clientY-startY;
+    if(!scrollMode&&Math.max(Math.abs(dx),Math.abs(dy))>10){
+     scrollMode=Math.abs(dx)>=Math.abs(dy)?'x':'y';
+     clearTimeout(timer);
+     suppressClickUntil=Date.now()+500;
+    }
+    if(scrollMode==='x'){
+     var now=performance.now(),dt=Math.max(1,now-lastT);
+     fingerVel=fingerVel*0.7+((ev.clientX-prevX)/dt)*0.3;
+     lastT=now;
+     var maxScroll=Math.max(0,strip.scrollWidth-strip.clientWidth);
+     var target=startScroll-dx;
+     if(target<0){strip.scrollLeft=0;overX=Math.min(72,-target*0.35);}
+     else if(target>maxScroll){strip.scrollLeft=maxScroll;overX=-Math.min(72,(target-maxScroll)*0.35);}
+     else{strip.scrollLeft=target;overX=0;}
+     strip.style.transform=overX?('translateX('+overX+'px)'):'';
+    }
+    else if(scrollMode==='y')scrollBox.scrollTop-=(ev.clientY-prevY);
+    prevX=ev.clientX;prevY=ev.clientY;
+    return;
+   }
+   ev.preventDefault();
+   if(!dragging){
+    if(Math.abs(ev.clientX-startX)<=8&&Math.abs(ev.clientY-startY)<=8)return;
+    startDrag(ev);
+   }
+   clone.style.left=(ev.clientX-offX)+'px';
+   clone.style.top=(ev.clientY-offY)+'px';
+   hot=overTrash(ev);
+   setTrash(true,hot);
+   if(!hot)updateTarget(ev.clientX);
+  }
+  function springBack(){
+   strip.style.transition='transform .7s cubic-bezier(.22,1.45,.36,1)';
+   strip.style.transform='translateX(0)';
+   setTimeout(function(){strip.style.transition='';strip.style.transform='';},720);
+  }
+  function momentum(){
+   var v=-fingerVel; /* px per ms, scroll direction */
+   if(Math.abs(v)<0.18)return;
+   var last=performance.now();
+   function step(now){
+    var dt=Math.min(32,now-last);last=now;
+    var maxScroll=Math.max(0,strip.scrollWidth-strip.clientWidth);
+    var next=strip.scrollLeft+v*dt;
+    if(next<=0||next>=maxScroll){
+     strip.scrollLeft=Math.max(0,Math.min(maxScroll,next));
+     var bounce=Math.max(-38,Math.min(38,-v*22));
+     strip.style.transition='none';
+     strip.style.transform='translateX('+bounce+'px)';
+     requestAnimationFrame(springBack);
+     return;
+    }
+    strip.scrollLeft=next;
+    v*=Math.pow(0.94,dt/16.7);
+    if(Math.abs(v)>0.02)stripAnimId=requestAnimationFrame(step);
+   }
+   stripAnimId=requestAnimationFrame(step);
+  }
+  function up(){
+   var wasActive=active,wasDragging=dragging,wasHot=hot,wasScroll=scrollMode;
+   cleanup(true);
+   if(!wasActive){
+    if(wasScroll==='x'){
+     suppressClickUntil=Date.now()+500;
+     if(overX)springBack();
+     else momentum();
+    }
+    return;
+   }
+   suppressClickUntil=Date.now()+500;
+   if(!wasDragging)return; /* drawer stays until tap elsewhere */
+   if(wasHot){
+    var proj=state.projects[ci];
+    if(proj){
+     renderList();
+     showConfirm({title:t('delProject'),msg:t('confirmDelProject',{name:proj.name}),okText:t('delete'),
+      onOk:function(){
+       state.projects.splice(ci,1);
+       if(state.idx>=state.projects.length)state.idx=Math.max(0,state.projects.length-1);
+       save();renderList();
+      }});
+    }else renderList();
+   }else{
+    if(targetIndex!==ci){
+     var moved=state.projects.splice(ci,1)[0];
+     state.projects.splice(targetIndex,0,moved);
+     state.idx=targetIndex;
+     save();
+    }
+    renderList();
+   }
+  }
+  function cleanup(finished){
+   clearTimeout(timer);
+   chip.removeEventListener('touchmove',touchMove);
+   if(scrollTimer)clearInterval(scrollTimer);
+   window.removeEventListener('pointermove',move);
+   window.removeEventListener('pointerup',up);
+   window.removeEventListener('pointercancel',up);
+   if(clone)clone.remove();
+   chip.style.opacity='';
+   strip.querySelectorAll('[data-chip]').forEach(function(c){c.style.transform='';});
+   if(active)setTrash(false,false);
+   active=false;dragging=false;
+  }
+  window.addEventListener('pointermove',move,{passive:false});
+  window.addEventListener('pointerup',up);
+  window.addEventListener('pointercancel',up);
+ });
+}
+function renderList(){
+ if(!state.projects.length){
+  topBar.innerHTML='<div class="pb-toprow"><div class="pb-strip"></div>'+
+   '<button class="pb-addproject" id="addProject" title="'+t('newProject')+'" aria-label="'+t('newProject')+'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></button></div>';
+  content.innerHTML='<div style="text-align:center;color:var(--hatch-widget-muted);padding:56px 24px;line-height:1.8">还没有项目<br>点右上角的蓝色加号，新建第一个项目</div>';
+  mineBox.innerHTML='';
+  document.getElementById('addProject').onclick=function(){editingProjectIndex=null;go('newProject');};
+  return;
+ }
+ state.idx=Math.max(0,Math.min(state.idx,state.projects.length-1));
+ var p=state.projects[state.idx];
+ topBar.innerHTML=
+  '<div class="pb-toprow"><div class="pb-strip" id="strip">'+state.projects.map(function(x,i){
+    return '<div class="pb-chip'+(i===state.idx?' on':'')+'" data-chip="'+i+'"><span class="ic">'+iconHtml(x)+'</span><span class="nm">'+esc(x.name)+'</span></div>';
+  }).join('')+'</div>'+
+  '<button class="pb-addproject" id="addProject" title="'+t('newProject')+'" aria-label="'+t('newProject')+'"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></button></div>';
+ content.innerHTML=loginCards(p);
+ var q=query.trim().toLowerCase();
+ if(q){
+  var found=state.projects.filter(function(x){return searchText(x).indexOf(q)>-1;});
+  mineBox.innerHTML=found.length?found.map(card).join(''):'';
+  mineBox.querySelectorAll('[data-open]').forEach(function(el){
+   el.onclick=function(){
+    var i=state.projects.findIndex(function(x){return x.id===el.dataset.open;});
+    if(i>-1)selectProject(i);
+   };
+  });
+ }else{
+  mineBox.innerHTML='';
+ }
+ topBar.querySelectorAll('[data-chip]').forEach(function(el){
+  var ci=Number(el.dataset.chip);
+  el.onclick=function(){
+   if(Date.now()<suppressClickUntil)return;
+   selectProject(ci);
+  };
+  bindProjectLongPress(el,ci);
+ });
+ var strip=document.getElementById('strip'),chip=strip.children[state.idx];
+ if(chip)requestAnimationFrame(function(){
+   strip.scrollLeft=Math.max(0,chip.offsetLeft-(strip.clientWidth-chip.clientWidth)/2);
+ });
+ content.querySelectorAll('[data-toggle]').forEach(function(el,itemIndex){
+  el.onclick=function(){
+   if(Date.now()<suppressClickUntil)return;
+   if(el.classList.contains('pb-delete-mode')){resetChev(el);return;}
+   expanded[el.dataset.toggle]=(el.dataset.openstate!=='1');
+   renderList();
+  };
+  bindSwipeDelete(el,{
+   onDelete:function(){
+    var entry=p.logins[itemIndex];
+    if(entry)showConfirm({title:t('delItem'),msg:t('confirmDelItem',{name:entry.name}),okText:t('delete'),onOk:function(){
+     p.logins.splice(itemIndex,1);save();renderList();
+    },onCancel:function(){resetChev(el);}});
+   },
+   onModify:function(){
+    editingLoginIndex=itemIndex;
+    state.selectedId=p.id;
+    go('editLogin');
+   }
+  });
+  var targetIndex=itemIndex;
+  bindDrag(el,{
+   onMove:function(ev,hot){
+    var items=content.querySelectorAll('[data-toggle]');
+    if(hot){items.forEach(function(x){x.style.transform='';});return;}
+    var pos=items.length;
+    for(var i=0;i<items.length;i++){
+     var base=items[i].getBoundingClientRect().top;
+     var cur=items[i].style.transform?parseFloat((items[i].style.transform.match(/-?\d+/)||[0])[0]):0;
+     if(ev.clientY<(base-cur)+items[i].offsetHeight/2){pos=i;break;}
+    }
+    targetIndex=(pos>itemIndex)?pos-1:pos;
+    var shift=el.offsetHeight+8;
+    items.forEach(function(x,i){
+     x.style.transition='transform .3s ease';
+     if(i===itemIndex){x.style.transform='';return;}
+     if(itemIndex<targetIndex&&i>itemIndex&&i<=targetIndex)x.style.transform='translateY('+(-shift)+'px)';
+     else if(itemIndex>targetIndex&&i<itemIndex&&i>=targetIndex)x.style.transform='translateY('+shift+'px)';
+     else x.style.transform='';
+    });
+   },
+   onCancel:function(){
+    content.querySelectorAll('[data-toggle]').forEach(function(x){x.style.transform='';});
+   },
+   onTrash:function(){
+    var entry=p.logins[itemIndex];
+    renderList();
+    if(entry)showConfirm({title:t('delItem'),msg:t('confirmDelItem',{name:entry.name}),okText:t('delete'),onOk:function(){
+     p.logins.splice(itemIndex,1);
+     save();renderList();
+    }});
+   },
+   onDrop:function(){
+    content.querySelectorAll('[data-toggle]').forEach(function(x){x.style.transform='';});
+    if(targetIndex!==itemIndex){
+     var moved=p.logins.splice(itemIndex,1)[0];
+     p.logins.splice(targetIndex,0,moved);
+     save();
+    }
+    renderList();
+   }
+  });
+ });
+ content.querySelectorAll('[data-show]').forEach(function(b){b.onclick=function(){shown[b.dataset.show]=!shown[b.dataset.show];renderList();};});
+ content.querySelectorAll('[data-copy]').forEach(function(b){b.onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(b.dataset.copy);b.textContent=t('copied');};});
+ document.getElementById('addProject').onclick=function(){editingProjectIndex=null;go('newProject');};
+}
+
+var TRASH_SVG='<svg class="pb-trash-logo" viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="4" width="92" height="92" rx="24" fill="#fff"/><path d="M40 30v-7h20v7" fill="none" stroke="#f2547d" stroke-width="6" stroke-linecap="round"/><rect x="24" y="32" width="52" height="8" rx="4" fill="#f2547d"/><path d="M29 46h42l-4 38H33z" fill="#f2547d"/><path d="M43 56l1 20M57 56l-1 20" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>';
+function showConfirm(opts){
+ var mask=document.createElement('div');mask.className='pb-modal-mask';
+ mask.innerHTML='<div class="pb-modal"><div class="pb-modal-head">'+TRASH_SVG+'</div>'+
+  '<div class="pb-modal-body"><p class="pb-modal-title">'+esc(opts.title||t('sure'))+'</p>'+
+  '<p class="pb-modal-msg">'+esc(opts.msg||'')+'</p>'+
+  '<div class="pb-modal-btns"><button class="pb-modal-cancel">'+t('cancel')+'</button>'+
+  '<button class="pb-modal-ok">'+esc(opts.okText||t('delete'))+'</button></div></div></div>';
+ document.body.appendChild(mask);
+ requestAnimationFrame(function(){mask.classList.add('open');});
+ function close(cb){
+  mask.classList.remove('open');
+  setTimeout(function(){mask.remove();if(cb)cb();},240);
+ }
+ mask.querySelector('.pb-modal-cancel').onclick=function(){close(opts.onCancel);};
+ mask.querySelector('.pb-modal-ok').onclick=function(){close(opts.onOk);};
+ mask.addEventListener('pointerdown',function(e){if(e.target===mask)close(opts.onCancel);});
+}
+function toast(msg){
+ var t=document.createElement('div');t.className='pb-toast';t.textContent=msg;
+ document.body.appendChild(t);
+ requestAnimationFrame(function(){t.classList.add('show');});
+ setTimeout(function(){t.classList.remove('show');setTimeout(function(){t.remove();},320);},2400);
+}
+/* ===== 档案保存 / 导入导出（加密，只有本应用能打开） ===== */
+var APP_SECRET='MusePasswordBook::v1::only-this-app-can-open';
+function b64enc(buf){
+ var bytes=new Uint8Array(buf),bin='';
+ for(var i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+ return btoa(bin);
+}
+function b64dec(str){
+ var bin=atob(str),bytes=new Uint8Array(bin.length);
+ for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ return bytes;
+}
+function archivePayload(){
+ return JSON.stringify({app:'password-book',version:1,exportedAt:new Date().toISOString(),
+  state:{projects:state.projects,idx:state.idx,selectedId:state.selectedId||null,lang:state.lang||'zh',githubUrl:state.githubUrl||'',customIcons:state.customIcons||[],hiddenIcons:state.hiddenIcons||[]}});
+}
+async function deriveKey(salt,password){
+ var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password||APP_SECRET),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:210000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function makeArchiveText(password){
+ var plain=new TextEncoder().encode(archivePayload());
+ if(window.crypto&&crypto.subtle){
+  var salt=crypto.getRandomValues(new Uint8Array(16));
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  var key=await deriveKey(salt,password);
+  var cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,plain);
+  return 'PBK1.'+b64enc(new TextEncoder().encode(JSON.stringify(
+   {mode:(password?'aes2':'aes'),salt:b64enc(salt),iv:b64enc(iv),data:b64enc(cipher)})));
+ }
+ var keyBytes=new TextEncoder().encode(password||APP_SECRET),out=new Uint8Array(plain.length);
+ for(var i=0;i<plain.length;i++)out[i]=plain[i]^keyBytes[i%keyBytes.length]^((i*31)&255);
+ return 'PBK1.'+b64enc(new TextEncoder().encode(JSON.stringify({mode:'xor',data:b64enc(out)})));
+}
+async function readArchiveText(text,password){
+ text=String(text||'').trim();
+ if(text.indexOf('PBK1.')!==0)throw new Error('bad magic');
+ var box=JSON.parse(new TextDecoder().decode(b64dec(text.slice(5))));
+ var plain;
+ if(box.mode==='aes'||box.mode==='aes2'){
+  try{
+   var key=await deriveKey(b64dec(box.salt),password);
+   plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64dec(box.iv)},key,b64dec(box.data));
+  }catch(e){
+   if(box.mode==='aes2')throw new Error('wrong password');
+   var key2=await deriveKey(b64dec(box.salt));
+   plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64dec(box.iv)},key2,b64dec(box.data));
+  }
+ }else{
+  var data=b64dec(box.data),keyBytes=new TextEncoder().encode(password||APP_SECRET);
+  plain=new Uint8Array(data.length);
+  for(var i=0;i<data.length;i++)plain[i]=data[i]^keyBytes[i%keyBytes.length]^((i*31)&255);
+ }
+ var payload=JSON.parse(new TextDecoder().decode(plain));
+ if(payload.app!=='password-book'||!payload.state||!Array.isArray(payload.state.projects))throw new Error('bad payload');
+ return payload.state;
+}
+function archiveFilename(){
+ var d=new Date(),pad=function(n){return (n<10?'0':'')+n;};
+ return '我的密码本档案-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+'.pbk';
+}
+
+function showPasswordPrompt(opts){
+ return new Promise(function(resolve){
+  var mask=document.createElement('div');mask.className='pb-modal-mask';
+  mask.innerHTML='<div class="pb-modal"><div class="pb-modal-head">'+TRASH_SVG+'</div>'+
+   '<div class="pb-modal-body"><p class="pb-modal-title">'+esc(opts.title)+'</p>'+
+   '<p class="pb-modal-msg">'+esc(opts.msg)+'</p>'+
+   '<input class="pb-input" id="pwInput" type="password" placeholder="档案密码" autocomplete="new-password" style="text-align:left">'+
+   (opts.confirm?'<input class="pb-input" id="pwInput2" type="password" placeholder="再输入一次" autocomplete="new-password" style="text-align:left">':'')+
+   '<div class="pb-modal-btns"><button class="pb-modal-cancel">'+t('cancel')+'</button>'+
+   '<button class="pb-modal-ok">'+esc(opts.okText||t('save'))+'</button></div></div></div>';
+  document.body.appendChild(mask);
+  requestAnimationFrame(function(){mask.classList.add('open');});
+  var input=mask.querySelector('#pwInput');
+  setTimeout(function(){input.focus();},260);
+  function close(val){
+   mask.classList.remove('open');
+   setTimeout(function(){mask.remove();resolve(val);},240);
+  }
+  mask.querySelector('.pb-modal-cancel').onclick=function(){close(null);};
+  mask.querySelector('.pb-modal-ok').onclick=function(){
+   var v=input.value;
+   if(!v||v.length<4){toast('密码至少 4 位');return;}
+   if(opts.confirm&&mask.querySelector('#pwInput2').value!==v){toast('两次输入的密码不一样');return;}
+   close(v);
+  };
+ });
+}
+async function downloadArchive(presetPw){
+ var pw=presetPw;
+ if(pw===undefined){
+  if(state.archivePwEnabled===false)pw=null;
+  else if(state.archivePassword)pw=state.archivePassword;
+  else{
+   pw=await showPasswordPrompt({title:'给档案设个密码',msg:'导入时要输入这个密码才能打开。忘了密码档案就打不开了，请记好。也可以在设置里预设或关掉。',confirm:true,okText:t('saveFile')});
+   if(!pw)return;
+  }
+ }
+ try{
+  var text=await makeArchiveText(pw);
+  var blob=new Blob([text],{type:'application/octet-stream'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=archiveFilename();
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);
+  toast(t('archiveSaved'));
+ }catch(e){toast(t('saveFail'));}
+}
+async function shareArchive(){
+ var pw;
+ if(state.archivePwEnabled===false)pw=null;
+ else if(state.archivePassword)pw=state.archivePassword;
+ else{
+  pw=await showPasswordPrompt({title:'给档案设个密码',msg:'对方导入时要输入这个密码才能打开。忘了密码档案就打不开了，请记好。也可以在设置里预设或关掉。',confirm:true,okText:t('shareFile')});
+  if(!pw)return;
+ }
+ try{
+  var text=await makeArchiveText(pw);
+  var file=new File([text],archiveFilename(),{type:'application/octet-stream'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:'我的密码本档案'});
+  }else{
+   toast(t('shareFallback'));
+   downloadArchive(pw);
+  }
+ }catch(e){if(e&&e.name!=='AbortError')toast(t('exportFail'));}
+}
+
+function imageFileToIcon(file,name){
+ return new Promise(function(resolve){
+  var url=URL.createObjectURL(file),img=new Image();
+  img.onload=function(){
+   var canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;
+   var ctx=canvas.getContext('2d'),size=Math.min(img.width,img.height);
+   ctx.drawImage(img,(img.width-size)/2,(img.height-size)/2,size,size,0,0,128,128);
+   URL.revokeObjectURL(url);
+   resolve({id:uid(),name:(name||file.name||'图标').replace(/\.[^.]+$/,''),src:canvas.toDataURL('image/png')});
+  };
+  img.onerror=function(){URL.revokeObjectURL(url);resolve(null);};
+  img.src=url;
+ });
+}
+var CRC_TABLE=null;
+function crc32(bytes){
+ if(!CRC_TABLE){
+  CRC_TABLE=[];
+  for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);CRC_TABLE[n]=c>>>0;}
+ }
+ var crc=0xFFFFFFFF;
+ for(var i=0;i<bytes.length;i++)crc=CRC_TABLE[(crc^bytes[i])&255]^(crc>>>8);
+ return (crc^0xFFFFFFFF)>>>0;
+}
+function makeZip(files){
+ var enc=new TextEncoder(),chunks=[],central=[],offset=0;
+ function u16(v){return new Uint8Array([v&255,(v>>8)&255]);}
+ function u32(v){return new Uint8Array([v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255]);}
+ files.forEach(function(f){
+  var nameBytes=enc.encode(f.name),crc=crc32(f.data),size=f.data.length;
+  var local=[u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(crc),u32(size),u32(size),u16(nameBytes.length),u16(0),nameBytes,f.data];
+  local.forEach(function(c){chunks.push(c);});
+  var localSize=local.reduce(function(n,c){return n+c.length;},0);
+  central.push([u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(crc),u32(size),u32(size),u16(nameBytes.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset),nameBytes]);
+  offset+=localSize;
+ });
+ var centralStart=offset,centralSize=0;
+ central.forEach(function(parts){parts.forEach(function(c){chunks.push(c);centralSize+=c.length;});});
+ [u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(centralSize),u32(centralStart),u16(0)].forEach(function(c){chunks.push(c);});
+ return new Blob(chunks,{type:'application/zip'});
+}
+async function exportIconZip(){
+ var icons=state.customIcons||[];
+ if(!icons.length){toast('还没有自定义图标，先添加几张图片');return;}
+ var files=icons.map(function(c,i){
+  var safe=(c.name||('icon-'+(i+1))).replace(/[\\/:*?"<>|]/g,'_');
+  return {name:safe+'.png',data:b64dec(c.src.split(',')[1]||'')};
+ });
+ files.push({name:'manifest.json',data:new TextEncoder().encode(JSON.stringify({app:'password-book-icons',count:icons.length,names:icons.map(function(c){return c.name;})},null,2))});
+ var blob=makeZip(files);
+ var file=new File([blob],'密码本图标包.zip',{type:'application/zip'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file],title:'密码本图标包'});return;}
+  catch(e){if(e&&e.name==='AbortError')return;}
+ }
+ var a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='密码本图标包.zip';
+ document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);
+ toast('图标包已导出');
+}
+async function unzipImages(file){
+ var buf=new Uint8Array(await file.arrayBuffer());
+ var view=new DataView(buf.buffer,buf.byteOffset,buf.byteLength);
+ var eocd=-1;
+ for(var i=buf.length-22;i>=Math.max(0,buf.length-65557);i--){
+  if(view.getUint32(i,true)===0x06054b50){eocd=i;break;}
+ }
+ if(eocd<0)throw new Error('not zip');
+ var count=view.getUint16(eocd+10,true),pos=view.getUint32(eocd+16,true),out=[];
+ for(var n=0;n<count;n++){
+  if(view.getUint32(pos,true)!==0x02014b50)break;
+  var method=view.getUint16(pos+10,true);
+  var compSize=view.getUint32(pos+20,true);
+  var nameLen=view.getUint16(pos+28,true),extraLen=view.getUint16(pos+30,true),commentLen=view.getUint16(pos+32,true);
+  var localOff=view.getUint32(pos+42,true);
+  var name=new TextDecoder().decode(buf.subarray(pos+46,pos+46+nameLen));
+  pos+=46+nameLen+extraLen+commentLen;
+  if(!/\.(png|jpe?g|webp|gif|bmp)$/i.test(name))continue;
+  var lNameLen=view.getUint16(localOff+26,true),lExtraLen=view.getUint16(localOff+28,true);
+  var dataStart=localOff+30+lNameLen+lExtraLen;
+  var comp=buf.subarray(dataStart,dataStart+compSize),data;
+  if(method===0)data=comp;
+  else if(method===8&&window.DecompressionStream){
+   var stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+   data=new Uint8Array(await new Response(stream).arrayBuffer());
+  }else continue;
+  var ext=name.split('.').pop().toLowerCase();
+  var mime=ext==='jpg'||ext==='jpeg'?'image/jpeg':('image/'+ext);
+  out.push({name:name.split('/').pop(),blob:new Blob([data],{type:mime})});
+ }
+ return out;
+}
+async function importIconZip(file){
+ try{
+  var images=await unzipImages(file);
+  if(!images.length){toast('这个 ZIP 里没有图片图标');return;}
+  var icons=[];
+  for(var i=0;i<images.length;i++){
+   var ic=await imageFileToIcon(images[i].blob,images[i].name);
+   if(ic)icons.push(ic);
+  }
+  if(!state.customIcons)state.customIcons=[];
+  var existing={};
+  state.customIcons.forEach(function(c){existing[c.src]=1;});
+  var added=0;
+  icons.forEach(function(ic){if(!existing[ic.src]){state.customIcons.push(ic);added++;}});
+  save();render();
+  toast('已导入 '+added+' 个图标');
+ }catch(e){toast('这个 ZIP 打不开，请换一个图标包');}
+}
+
+function attachHScroll(el){
+ if(!el)return;
+ var startX=0,startY=0,prevX=0,lastT=0,vel=0,startScroll=0,mode=null,overX=0,animId=null,suppressUntil=0;
+ el.addEventListener('pointerdown',function(ev){
+  startX=prevX=ev.clientX;startY=ev.clientY;lastT=performance.now();vel=0;
+  startScroll=el.scrollLeft;mode=null;overX=0;
+  if(animId)cancelAnimationFrame(animId);
+  el.style.transition='';el.style.transform='';
+ });
+ el.addEventListener('pointermove',function(ev){
+  if(!ev.buttons&&ev.pointerType==='mouse')return;
+  var dx=ev.clientX-startX,dy=ev.clientY-startY;
+  if(!mode&&Math.max(Math.abs(dx),Math.abs(dy))>9){
+   mode=Math.abs(dx)>=Math.abs(dy)?'x':'y';
+   if(mode==='x'){suppressUntil=Date.now()+500;try{el.setPointerCapture(ev.pointerId);}catch(e){}}
+  }
+  if(mode!=='x'){prevX=ev.clientX;return;}
+  ev.preventDefault();
+  var now=performance.now(),dt=Math.max(1,now-lastT);
+  vel=vel*0.7+((ev.clientX-prevX)/dt)*0.3;
+  lastT=now;prevX=ev.clientX;
+  var max=Math.max(0,el.scrollWidth-el.clientWidth),target=startScroll-dx;
+  if(target<0){el.scrollLeft=0;overX=Math.min(72,-target*0.35);}
+  else if(target>max){el.scrollLeft=max;overX=-Math.min(72,(target-max)*0.35);}
+  else{el.scrollLeft=target;overX=0;}
+  el.style.transform=overX?('translateX('+overX+'px)'):'';
+ });
+ function spring(){
+  el.style.transition='transform .7s cubic-bezier(.22,1.45,.36,1)';
+  el.style.transform='translateX(0)';
+  setTimeout(function(){el.style.transition='';el.style.transform='';},720);
+ }
+ function momentum(){
+  var v=-vel;
+  if(Math.abs(v)<0.18)return;
+  var last=performance.now();
+  function step(now){
+   var dt=Math.min(32,now-last);last=now;
+   var max=Math.max(0,el.scrollWidth-el.clientWidth);
+   var next=el.scrollLeft+v*dt;
+   if(next<=0||next>=max){
+    el.scrollLeft=Math.max(0,Math.min(max,next));
+    var bounce=Math.max(-38,Math.min(38,-v*22));
+    el.style.transition='none';
+    el.style.transform='translateX('+bounce+'px)';
+    requestAnimationFrame(spring);
+    return;
+   }
+   el.scrollLeft=next;
+   v*=Math.pow(0.94,dt/16.7);
+   if(Math.abs(v)>0.02)animId=requestAnimationFrame(step);
+  }
+  animId=requestAnimationFrame(step);
+ }
+ function end(){
+  if(mode!=='x')return;
+  mode=null;
+  if(overX){overX=0;spring();}
+  else momentum();
+ }
+ el.addEventListener('pointerup',end);
+ el.addEventListener('pointercancel',end);
+ el.addEventListener('click',function(ev){
+  if(Date.now()<suppressUntil){ev.preventDefault();ev.stopPropagation();}
+ },true);
+}
+function renderSettings(){
+ var total=state.projects.reduce(function(n,p){return n+(p.logins?p.logins.length:0);},0);
+ var langBtns=LANGS.map(function(l){
+  return '<button class="pb-langbtn'+(((state.lang||'zh')===l[0])?' on':'')+'" data-lang="'+l[0]+'">'+l[1]+'</button>';
+ }).join('');
+ content.innerHTML='<button class="pb-backbtn" id="setBack">‹ '+t('back')+'</button><h3 style="margin:2px 0 14px">⚙️ '+t('settings')+'</h3>'+
+  '<div class="pb-setcard"><h4>🌐 '+t('language')+'</h4><div class="pb-langgrid" id="langGrid">'+langBtns+'</div></div>'+
+ '<div class="pb-setcard"><h4>💾 '+t('saveArchive')+'</h4>'+
+ '<p>'+t('saveDesc',{p:state.projects.length,n:total})+'</p>'+
+ '<button class="pb-setbtn" id="setSave">'+t('saveFile')+'</button>'+
+ '<button class="pb-setbtn ghost" id="setShare">'+t('shareFile')+'</button></div>'+
+ '<div class="pb-setcard"><h4>📥 '+t('importArchive')+'</h4>'+
+ '<p>'+t('importDesc')+'</p>'+
+ '<button class="pb-setbtn" id="setImport">'+t('importFile')+'</button>'+
+ '<input type="file" id="setFile" accept=".pbk,application/octet-stream" style="display:none"></div>'+
+ '<div class="pb-setcard"><h4>🔒 档案密码</h4>'+
+ '<p>保存或分享档案时，用密码加密。预设后每次自动用这个密码；关掉则不设密码，拿到档案的人用这个应用就能打开。</p>'+
+ '<button class="pb-setbtn'+(state.archivePwEnabled===false?' ghost':'')+'" id="archivePwToggle">'+(state.archivePwEnabled===false?'档案密码：已关（点此开启）':'档案密码：已开（点此关闭）')+'</button>'+
+ (state.archivePwEnabled===false?'':'<input class="pb-input" id="archivePwPreset" type="password" placeholder="'+(state.archivePassword?'已预设密码，输入新密码可更换':'预设档案密码（可选）')+'" autocomplete="new-password">'+
+ '<button class="pb-setbtn ghost" id="archivePwSave">保存预设密码</button>'+
+ (state.archivePassword?'<button class="pb-setbtn ghost" id="archivePwClear">清除预设密码（改为每次现设）</button>':''))+
+ '</div>'+
+ '<div class="pb-setcard"><h4>🖼️ 自定义图标</h4>'+
+ '<p>添加手机里的图片做项目图标，会自动压缩成小图。图标可以打包成 ZIP 分享给好友，好友导入 ZIP 就能一次获得全部图标。</p>'+
+ ((state.customIcons&&state.customIcons.length)?'<div class="pb-customicons">'+state.customIcons.map(function(c){
+   return '<div class="pb-customicon"><img class="pb-picon" src="'+c.src+'" alt=""><span>'+esc(c.name||'图标')+'</span><button data-delicon="'+c.id+'" title="删除图标">×</button></div>';
+  }).join('')+'</div>':'')+
+ '<h4 style="margin:16px 0 4px">已有图标</h4>'+
+ '<p>长按任意图标进入多选，勾选多个后一起删除。</p>'+
+ '<div class="pb-selectbar" id="iconSelectBar"><b id="iconSelectCount"></b><button class="cancel" id="iconSelectCancel">取消</button><button class="del" id="iconSelectDelete">删除所选</button></div>'+
+ '<div class="pb-iconmanage" id="iconManage">'+
+  Object.keys(ICON_DEFS).filter(function(kind){return (state.hiddenIcons||[]).indexOf(kind)<0;}).map(function(kind,idx){
+   var names={key:'钥匙',mail:'邮箱',phone:'软件',globe:'网页',game:'游戏',bank:'银行',cart:'购物',chat:'社交',star:'收藏',lock:'锁'};
+   return '<div class="pb-iconcell'+(idx>=10?' extra':'')+'" data-iconkey="'+kind+'">'+iconHtml({icon:kind,name:kind})+'<span>'+names[kind]+'</span><i class="pb-check">✓</i></div>';
+  }).join('')+
+  (state.customIcons||[]).map(function(c,idx){
+   var pos=Object.keys(ICON_DEFS).filter(function(k){return (state.hiddenIcons||[]).indexOf(k)<0;}).length+idx;
+   return '<div class="pb-iconcell'+(pos>=10?' extra':'')+'" data-iconkey="custom:'+c.id+'"><img class="pb-picon" src="'+c.src+'" alt=""><span>'+esc(c.name||'图标')+'</span><i class="pb-check">✓</i></div>';
+  }).join('')+
+ '</div>'+
+ (((Object.keys(ICON_DEFS).filter(function(k){return (state.hiddenIcons||[]).indexOf(k)<0;}).length+(state.customIcons||[]).length)>10)?'<button class="pb-expandicons" id="expandIcons"><span class="arrow">⌄</span>展开全部图标</button>':'')+
+ ((state.hiddenIcons&&state.hiddenIcons.length)?'<button class="pb-setbtn ghost" id="restoreIcons">恢复已删除的内置图标（'+state.hiddenIcons.length+'）</button>':'')+
+ '<button class="pb-setbtn" id="addCustomIcon">添加手机图片</button>'+
+ '<button class="pb-setbtn ghost" id="exportIconZip">导出 / 分享图标包（ZIP）</button>'+
+ '<button class="pb-setbtn ghost" id="importIconZip">导入图标包（ZIP）</button>'+
+ '<input type="file" id="customIconFile" accept="image/*" multiple style="display:none">'+
+ '<input type="file" id="iconZipFile" accept=".zip,application/zip" style="display:none"></div>'+
+ '<div class="pb-setcard"><h4>🐙 '+t('github')+'</h4>'+
+ '<p>'+t('githubDesc')+'</p>'+
+ '<div class="pb-ghrow"><input class="pb-input" id="ghUrl" placeholder="'+t('githubPh')+'" value="'+esc(state.githubUrl||'')+'">'+
+ '<button class="pb-btn" id="ghSave">'+t('saveAddr')+'</button></div>'+
+ (state.githubUrl?'<button class="pb-setbtn ghost" id="ghOpen" style="margin-top:10px">'+t('openRepo')+'</button>':'')+
+ '</div>';
+ attachHScroll(document.getElementById('langGrid'));
+ document.getElementById('setBack').onclick=function(){if(history.length>1)history.back();else go('list');};
+ content.querySelectorAll('[data-lang]').forEach(function(b){
+  b.onclick=function(){state.lang=b.dataset.lang;save();render();};
+ });
+ document.getElementById('setSave').onclick=downloadArchive;
+ document.getElementById('setShare').onclick=shareArchive;
+ document.getElementById('archivePwToggle').onclick=function(){
+  state.archivePwEnabled=(state.archivePwEnabled===false)?true:false;
+  save();render();
+  toast(state.archivePwEnabled?'档案密码已开启':'档案密码已关闭');
+ };
+ var pwSave=document.getElementById('archivePwSave');
+ if(pwSave)pwSave.onclick=function(){
+  var v=document.getElementById('archivePwPreset').value;
+  if(!v||v.length<4){toast('密码至少 4 位');return;}
+  state.archivePassword=v;save();render();toast('预设档案密码已保存');
+ };
+ var pwClear=document.getElementById('archivePwClear');
+ if(pwClear)pwClear.onclick=function(){
+  delete state.archivePassword;save();render();toast('已清除，改为每次现设');
+ };
+ var iconFile=document.getElementById('customIconFile');
+ document.getElementById('addCustomIcon').onclick=function(){iconFile.click();};
+ iconFile.onchange=function(){
+  var files=Array.prototype.slice.call(iconFile.files||[]);
+  if(!files.length)return;
+  Promise.all(files.map(function(f){return imageFileToIcon(f);})).then(function(icons){
+   if(!state.customIcons)state.customIcons=[];
+   icons.filter(Boolean).forEach(function(ic){state.customIcons.push(ic);});
+   save();render();toast('已添加 '+icons.filter(Boolean).length+' 个图标');
+  });
+  iconFile.value='';
+ };
+ (function(){
+  var manage=document.getElementById('iconManage');
+  var bar=document.getElementById('iconSelectBar');
+  var count=document.getElementById('iconSelectCount');
+  var selecting=false,pressTimer=null,longPressed=false;
+  function selectedKeys(){
+   return Array.prototype.map.call(manage.querySelectorAll('.pb-iconcell.sel'),function(el){return el.dataset.iconkey;});
+  }
+  function refreshBar(){
+   var n=selectedKeys().length;
+   bar.classList.toggle('on',selecting);
+   count.textContent='已选 '+n+' 个图标';
+  }
+  function exitSelect(){
+   selecting=false;
+   manage.querySelectorAll('.pb-iconcell.sel').forEach(function(el){el.classList.remove('sel');});
+   refreshBar();
+  }
+  manage.querySelectorAll('.pb-iconcell').forEach(function(cell){
+   cell.addEventListener('pointerdown',function(){
+    longPressed=false;
+    pressTimer=setTimeout(function(){
+     longPressed=true;
+     if(!selecting){selecting=true;cell.classList.add('sel');refreshBar();}
+     if(navigator.vibrate)navigator.vibrate(15);
+    },380);
+   });
+   ['pointerup','pointerleave','pointercancel'].forEach(function(ev){
+    cell.addEventListener(ev,function(){clearTimeout(pressTimer);});
+   });
+   cell.addEventListener('contextmenu',function(e){e.preventDefault();});
+   cell.addEventListener('click',function(){
+    if(longPressed){longPressed=false;return;}
+    if(selecting){cell.classList.toggle('sel');refreshBar();}
+    else toast('长按图标可以多选删除');
+   });
+  });
+  document.getElementById('iconSelectCancel').onclick=exitSelect;
+  document.getElementById('iconSelectDelete').onclick=function(){
+   var keys=selectedKeys();
+   if(!keys.length){toast('先勾选要删除的图标');return;}
+   showConfirm({title:'删除所选图标？',msg:'将删除 '+keys.length+' 个图标，用到这些图标的项目会换成钥匙图标。',okText:t('delete'),onOk:function(){
+    if(!state.hiddenIcons)state.hiddenIcons=[];
+    keys.forEach(function(key){
+     if(key.indexOf('custom:')===0){
+      var id=key.slice(7);
+      state.customIcons=(state.customIcons||[]).filter(function(c){return c.id!==id;});
+     }else if(state.hiddenIcons.indexOf(key)<0){
+      state.hiddenIcons.push(key);
+     }
+     state.projects.forEach(function(pr){
+      if(pr.icon===key||iconKind(pr.icon)===key)pr.icon='key';
+     });
+    });
+    save();render();toast('已删除 '+keys.length+' 个图标');
+   }});
+  };
+  var restore=document.getElementById('restoreIcons');
+  if(restore)restore.onclick=function(){state.hiddenIcons=[];save();render();toast('内置图标已恢复');};
+  var expandBtn=document.getElementById('expandIcons');
+  if(expandBtn)expandBtn.onclick=function(){
+   var open=manage.classList.toggle('expanded');
+   expandBtn.classList.toggle('open',open);
+   expandBtn.innerHTML='<span class="arrow">⌄</span>'+(open?'收起图标':'展开全部图标');
+  };
+ })();
+ document.getElementById('exportIconZip').onclick=exportIconZip;
+ var zipInput=document.getElementById('iconZipFile');
+ document.getElementById('importIconZip').onclick=function(){zipInput.click();};
+ zipInput.onchange=function(){
+  var f=zipInput.files&&zipInput.files[0];
+  if(!f)return;
+  importIconZip(f);
+  zipInput.value='';
+ };
+ content.querySelectorAll('[data-delicon]').forEach(function(b){
+  b.onclick=function(){
+   var id=b.dataset.delicon;
+   state.customIcons=(state.customIcons||[]).filter(function(c){return c.id!==id;});
+   state.projects.forEach(function(pr){if(pr.icon==='custom:'+id)pr.icon='key';});
+   save();render();toast('图标已删除');
+  };
+ });
+ document.getElementById('ghSave').onclick=function(){
+  var v=document.getElementById('ghUrl').value.trim();
+  if(v&&!/^https:\/\/github\.com\/[^\s]+$/.test(v)){toast(t('addrBad'));return;}
+  state.githubUrl=v;save();render();toast(t('addrSaved'));
+ };
+ var ghOpen=document.getElementById('ghOpen');
+ if(ghOpen)ghOpen.onclick=function(){window.open(state.githubUrl,'_blank');};
+ var fileInput=document.getElementById('setFile');
+ document.getElementById('setImport').onclick=function(){fileInput.click();};
+ fileInput.onchange=function(){
+  var f=fileInput.files&&fileInput.files[0];
+  if(!f)return;
+  f.text().then(async function(text){
+   var pw=await showPasswordPrompt({title:'输入档案密码',msg:'输入保存这个档案时设的密码。旧版档案没有密码，随便输入 4 位即可。',okText:t('importArchive')});
+   if(!pw)throw new Error('cancelled');
+   return readArchiveText(text,pw);
+  }).then(function(newState){
+   showConfirm({title:t('importQ'),msg:t('importMsg'),okText:t('importArchive'),
+    onOk:function(){
+     state.projects=newState.projects;
+     state.idx=Math.min(Math.max(0,newState.idx||0),Math.max(0,state.projects.length-1));
+     state.selectedId=newState.selectedId||(state.projects[state.idx]&&state.projects[state.idx].id);
+     if(newState.lang)state.lang=newState.lang;
+     if(typeof newState.githubUrl==='string')state.githubUrl=newState.githubUrl;
+     if(Array.isArray(newState.customIcons))state.customIcons=newState.customIcons;
+     if(Array.isArray(newState.hiddenIcons))state.hiddenIcons=newState.hiddenIcons;
+     expanded={};shown={};
+     save();go('list',undefined,{replace:true});toast(t('importOk'));
+    }});
+  }).catch(function(e){if(!e||e.message!=='cancelled')toast('打不开：密码不对或文件已损坏');});
+  fileInput.value='';
+ };
+}
+function renderProjectForm(){
+ var editProj=(editingProjectIndex!==null)?state.projects[editingProjectIndex]:null;
+ content.innerHTML='<h3>'+(editProj?t('editProject'):t('newProject'))+'</h3>'+
+ '<input class="pb-input" id="fName" placeholder="'+t('projectName')+'">'+
+ '<input class="pb-input" id="fCat" list="cats" placeholder="'+t('category')+'"><datalist id="cats"><option value="'+t('catEmail')+'"><option value="'+t('catApp')+'"><option value="'+t('catWeb')+'"><option value="'+t('catGame')+'"><option value="'+t('catBank')+'"><option value="'+t('mPasskey')+'"><option value="'+t('custom')+'"></datalist>'+
+ '<label class="pb-label">'+t('icon')+'</label><div class="pb-iconpick" id="iconPick"></div>'+
+ '<textarea class="pb-textarea" id="fNote" rows="3" placeholder="'+t('projectNote')+'"></textarea>'+
+ '<button class="pb-btn" id="saveProject" style="width:100%">'+t('saveProject')+'</button>';
+ if(editProj){
+  document.getElementById('fName').value=editProj.name||'';
+  document.getElementById('fCat').value=editProj.cat||'';
+  document.getElementById('fNote').value=editProj.note||'';
+ }
+ var selectedIcon=editProj?(iconKind(editProj.icon)||editProj.icon||'key'):'key';
+ var pick=document.getElementById('iconPick');
+ function renderPick(){
+  var html=Object.keys(ICON_DEFS).filter(function(kind){return (state.hiddenIcons||[]).indexOf(kind)<0;}).map(function(kind){
+   return '<button type="button" data-icon="'+kind+'" class="'+(selectedIcon===kind?'on':'')+'">'+iconHtml({icon:kind,name:kind})+'</button>';
+  }).join('');
+  html+=(state.customIcons||[]).map(function(c){
+   var v='custom:'+c.id;
+   return '<button type="button" data-icon="'+v+'" class="'+(selectedIcon===v?'on':'')+'"><img class="pb-picon" src="'+c.src+'" alt=""></button>';
+  }).join('');
+  pick.innerHTML=html;
+  pick.querySelectorAll('[data-icon]').forEach(function(b){
+   b.onclick=function(){selectedIcon=b.dataset.icon;renderPick();};
+  });
+ }
+ renderPick();
+ document.getElementById('saveProject').onclick=function(){
+  var name=document.getElementById('fName').value.trim();if(!name)return alert(t('fillName'));
+  var data={name:name,cat:document.getElementById('fCat').value.trim()||t('custom'),icon:selectedIcon,note:document.getElementById('fNote').value.trim()};
+  if(editProj){
+   Object.assign(editProj,data);
+   state.idx=editingProjectIndex;
+  }else{
+   state.projects.push(Object.assign({id:uid(),sample:false,logins:[]},data));
+   state.idx=state.projects.length-1;
+  }
+  editingProjectIndex=null;
+  go('list',undefined,{replace:true});
+ };
+}
+function renderLoginForm(){
+ var p=project();if(!p)return go('list');
+ var editEntry=(editingLoginIndex!==null)?p.logins[editingLoginIndex]:null;
+ content.innerHTML='<h3>'+(editEntry?t('editAccount'):t('addTo',{name:esc(p.name)}))+'</h3>'+
+ '<input class="pb-input" id="fCustomName" placeholder="">'+
+ '<div id="boxBox"></div>'+
+ ''+
+ '<datalist id="methods"><option value="'+t('mPw')+'"><option value="'+t('mEmail')+'"><option value="'+t('mSms')+'"><option value="'+t('mPasskey')+'"><option value="'+t('mScan')+'"><option value="'+t('mThird')+'"><option value="'+t('mBio')+'"><option value="'+t('custom')+'"></datalist>'+
+ 
+ '<button class="pb-btn" id="saveLogin" style="width:100%">'+t('save')+'</button>';
+ function renumber(){
+  var boxes=content.querySelectorAll('.pb-box');
+  boxes.forEach(function(box,i){
+   box.querySelector('.delBox').style.display=(boxes.length>1)?'block':'none';
+  });
+ }
+ function addBox(boxData){
+  var div=document.createElement('div');div.className='pb-box';
+  div.innerHTML='<div class="pb-boxhead" style="justify-content:flex-end;margin-bottom:6px"><button class="pb-btn2 pb-small pb-danger delBox" title="'+t('delBox')+'" aria-label="'+t('delBox')+'">×</button></div><div class="pb-fields"></div>';
+  div.querySelector('.delBox').onclick=function(){div.remove();renumber();};
+  var fields=[
+   {key:'title',ph:t('boxName'),type:'text'},
+   {key:'method',ph:t('method'),type:'text',list:'methods'},
+   {key:'account',ph:t('account'),type:'text'},
+   {key:'password',ph:t('password'),type:'password'},
+   {key:'url',ph:t('url'),type:'text'},
+   {key:'remark',ph:t('remark'),type:'textarea'}
+  ];
+  var fieldsBox=div.querySelector('.pb-fields');
+  fields.forEach(function(f){
+   var group=document.createElement('div');
+   group.className='pb-fieldgroup';group.dataset.key=f.key;
+   function addRow(afterRow,value){
+    var row=document.createElement('div');
+    var isFirst=!group.children.length;
+    row.className='pb-fieldrow'+(f.type==='textarea'?' area':'')+(f.key==='password'?' pw':'')+(isFirst?'':' extra');
+    var input;
+    if(f.type==='textarea'){
+     input=document.createElement('textarea');
+     input.className='pb-textarea';input.rows=2;input.style.marginBottom='0';
+    }else{
+     input=document.createElement('input');
+     input.className='pb-input';input.type=f.type;
+     if(f.list)input.setAttribute('list',f.list);
+    }
+    input.placeholder=f.ph;
+    if(value!==undefined&&value!==null)input.value=value;
+    row.appendChild(input);
+    if(!isFirst&&f.key!=='password'){
+     var del=document.createElement('button');
+     del.className='pb-delrow';del.textContent='×';del.title=t('delRow');
+     del.onclick=function(){row.remove();};
+     row.appendChild(del);
+    }
+    if(f.key==='password'){
+     var eye=document.createElement('button');
+     eye.className='pb-eye';eye.title=t('viewPw');
+     eye.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+     eye.onclick=function(){
+      var show=input.type==='password';
+      input.type=show?'text':'password';
+      eye.classList.toggle('on',show);
+      eye.title=show?t('hidePw'):t('viewPw');
+     };
+     row.appendChild(eye);
+    }
+    var plus=document.createElement('button');
+    plus.className='pb-plus';plus.title=t('addOne')+' '+f.ph;
+    plus.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>';
+    plus.onclick=function(){
+     var newRow=addRow(row,'');
+     newRow.querySelector('input,textarea').focus();
+    };
+    row.appendChild(plus);
+    if(afterRow&&afterRow.nextSibling)group.insertBefore(row,afterRow.nextSibling);
+    else group.appendChild(row);
+    return row;
+   }
+   var vals=arr(boxData&&boxData[f.key]);
+   if(vals.length)vals.forEach(function(v){addRow(null,v);});
+   else addRow(null,'');
+   fieldsBox.appendChild(group);
+  });
+  document.getElementById('boxBox').appendChild(div);
+  renumber();
+ }
+ if(editEntry){
+  document.getElementById('fCustomName').value=editEntry.name||'';
+  if(editEntry.boxes&&editEntry.boxes.length)editEntry.boxes.forEach(function(b){addBox(b);});
+  else addBox();
+ }else addBox();
+ document.getElementById('saveLogin').onclick=function(){
+  var boxes=[];
+  content.querySelectorAll('.pb-box').forEach(function(box,boxIndex){
+   var data={id:(editEntry&&editEntry.boxes&&editEntry.boxes[boxIndex])?editEntry.boxes[boxIndex].id:uid()};
+   box.querySelectorAll('.pb-fieldgroup').forEach(function(group){
+    var vals=[];
+    group.querySelectorAll('input,textarea').forEach(function(inp){
+     var v=(group.dataset.key==='password')?inp.value:inp.value.trim();
+     if(v)vals.push(v);
+    });
+    data[group.dataset.key]=vals;
+   });
+   if(!data.title.length)data.title=[t('detail')];
+   boxes.push(data);
+  });
+  var name=document.getElementById('fCustomName').value.trim()||
+           (boxes[0]&&((boxes[0].account||[])[0]||(boxes[0].title||[])[0]))||t('unnamed');
+  if(editEntry){
+   p.logins[editingLoginIndex]={id:editEntry.id,name:name,boxes:boxes,custom:editEntry.custom||[]};
+  }else{
+   p.logins.push({id:uid(),name:name,boxes:boxes,custom:[]});
+  }
+  editingLoginIndex=null;
+  go('list',undefined,{replace:true});
+ };
+}
+
+scrollBox.addEventListener('pointerdown',function(e){
+ if(e.target.closest&&e.target.closest('.pb-item,input,textarea,select,button'))return;
+ var startY=e.clientY,startScroll=scrollBox.scrollTop,overY=0;
+ if(bodyAnimId)cancelAnimationFrame(bodyAnimId);
+ scrollInner.style.transition='';scrollInner.style.transform='';
+ function mv(ev){
+  var dy=ev.clientY-startY;
+  var maxScroll=Math.max(0,scrollBox.scrollHeight-scrollBox.clientHeight);
+  var target=startScroll-dy;
+  if(target<0||target>maxScroll){
+   overY=applyBodyDrag(startScroll,dy);
+  }else if(overY){
+   overY=0;scrollInner.style.transform='';
+  }
+ }
+ function upB(){
+  window.removeEventListener('pointermove',mv);
+  window.removeEventListener('pointerup',upB);
+  window.removeEventListener('pointercancel',upB);
+  if(overY)springInner();
+ }
+ window.addEventListener('pointermove',mv);
+ window.addEventListener('pointerup',upB);
+ window.addEventListener('pointercancel',upB);
+});
+
+document.addEventListener('change',function(e){
+ var el=e.target;
+ if(el&&el.value===t('custom')&&(el.id==='fCat'||el.getAttribute('list')==='methods')){
+  el.value='';el.placeholder=t('customPh');el.focus();
+ }
+});
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#pbKeyBtn'))go('settings');});
+document.getElementById('pbNew').onclick=function(){
+ if(!state.projects.length)return go('newProject');
+ editingLoginIndex=null;
+ state.selectedId=state.projects[state.idx].id;
+ go('newLogin');
+};
+window.addEventListener('hatch-widget-state',function(e){state=e.detail.state;render();});
+try{history.replaceState({pbView:state.view||'list',pbId:state.selectedId||null},'');}catch(e){}
+render();
+})();
+</script>
+
+</body>
+</html>
