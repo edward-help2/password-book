@@ -286,7 +286,7 @@ window.hatchWidget={
 </script>
 <script>
 (function(){
-var defaults={view:'list',selectedId:null,idx:0,projects:[
+var defaults={view:'list',selectedId:null,idx:0,githubUrl:'https://github.com/edward-help2/password-book',projects:[
  {id:'p1',sample:true,name:'邮箱示例',cat:'邮箱',icon:'mail',note:'',logins:[
    {id:'l1',name:'example@mail.com',custom:[],boxes:[
      {id:'b1',title:['登录密码'],method:['密码登录'],account:['example@mail.com'],password:['示例密码123'],url:['https://mail.example.com'],remark:['主邮箱']},
@@ -303,6 +303,7 @@ var defaults={view:'list',selectedId:null,idx:0,projects:[
 ]};
 var state=(window.hatchWidget&&window.hatchWidget.getState)?window.hatchWidget.getState(defaults):defaults;
 if(typeof state.idx!=='number')state.idx=0;
+if(!state.githubUrl)state.githubUrl='https://github.com/edward-help2/password-book';
 var query='',shown={},expanded={},editingProjectIndex=null,editingLoginIndex=null;
 
 var LANGS=[['zh','简体中文'],['tw','繁體中文'],['en','English'],['ja','日本語'],['ko','한국어'],['es','Español'],['fr','Français'],['de','Deutsch']];
@@ -1504,6 +1505,7 @@ function renderSettings(){
  '<div class="pb-ghrow"><input class="pb-input" id="ghUrl" placeholder="'+t('githubPh')+'" value="'+esc(state.githubUrl||'')+'">'+
  '<button class="pb-btn" id="ghSave">'+t('saveAddr')+'</button></div>'+
  (state.githubUrl?'<button class="pb-setbtn ghost" id="ghOpen" style="margin-top:10px">'+t('openRepo')+'</button>':'')+
+ '<button class="pb-setbtn" id="kofiOpen" style="margin-top:10px">☕ 支持作者 Support (Ko-fi)</button>'+
  '</div>';
  attachHScroll(document.getElementById('langGrid'));
  document.getElementById('setBack').onclick=function(){if(history.length>1)history.back();else go('list');};
@@ -1629,6 +1631,7 @@ function renderSettings(){
  };
  var ghOpen=document.getElementById('ghOpen');
  if(ghOpen)ghOpen.onclick=function(){window.open(state.githubUrl,'_blank');};
+ var kofiOpen=document.getElementById('kofiOpen');if(kofiOpen)kofiOpen.onclick=function(){window.open('https://ko-fi.com/edwardwaring','_blank');};
  var fileInput=document.getElementById('setFile');
  document.getElementById('setImport').onclick=function(){fileInput.click();};
  fileInput.onchange=function(){
