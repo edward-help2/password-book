@@ -1235,6 +1235,21 @@ function showPasswordPrompt(opts){
   };
  });
 }
+function blobToBase64(blob){return blob.arrayBuffer().then(function(buf){var bytes=new Uint8Array(buf),bin='';for(var i=0;i<bytes.length;i+=8192){bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));}return btoa(bin);});}
+async function nativeSave(blob,name,mime){
+ if(window.AndroidBridge&&window.AndroidBridge.saveFile){
+  window.AndroidBridge.saveFile(name,mime||blob.type||'application/octet-stream',await blobToBase64(blob));
+  return true;
+ }
+ return false;
+}
+async function nativeShare(blob,name,mime,title){
+ if(window.AndroidBridge&&window.AndroidBridge.shareFile){
+  window.AndroidBridge.shareFile(name,mime||blob.type||'application/octet-stream',await blobToBase64(blob),title||name);
+  return true;
+ }
+ return false;
+}
 async function downloadArchive(presetPw){
  var pw=presetPw;
  if(pw===undefined){
@@ -1248,6 +1263,7 @@ async function downloadArchive(presetPw){
  try{
   var text=await makeArchiveText(pw);
   var blob=new Blob([text],{type:'application/octet-stream'});
+  if(await nativeSave(blob,archiveFilename(),'application/octet-stream'))return;
   var a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download=archiveFilename();
   document.body.appendChild(a);a.click();
@@ -1265,6 +1281,7 @@ async function shareArchive(){
  }
  try{
   var text=await makeArchiveText(pw);
+  if(await nativeShare(new Blob([text],{type:'application/octet-stream'}),archiveFilename(),'application/octet-stream','我的密码本档案'))return;
   var file=new File([text],archiveFilename(),{type:'application/octet-stream'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
    await navigator.share({files:[file],title:'我的密码本档案'});
@@ -1325,6 +1342,7 @@ async function exportIconZip(){
  });
  files.push({name:'manifest.json',data:new TextEncoder().encode(JSON.stringify({app:'password-book-icons',count:icons.length,names:icons.map(function(c){return c.name;})},null,2))});
  var blob=makeZip(files);
+ if(await nativeShare(blob,'密码本图标包.zip','application/zip','密码本图标包'))return;
  var file=new File([blob],'密码本图标包.zip',{type:'application/zip'});
  if(navigator.canShare&&navigator.canShare({files:[file]})){
   try{await navigator.share({files:[file],title:'密码本图标包'});return;}
