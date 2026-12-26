@@ -1,0 +1,6 @@
+*.pbk
+*.apk
+.DS_Store
+keystore.jks
+android/build/
+android/toolchain/
