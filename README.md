@@ -1,19 +1,19 @@
 # 我的密码本 My Password Book
 
-一个简单好用的账号密码记录工具：项目分类、自定义图标、34 种语言、加密档案导出/分享/导入，换手机不丢数据。
+一个简单好用的账号密码记录工具：项目分类、自定义图标、34 种语言、加密档案保存/导入，换手机不丢数据。
 
-A simple password notebook: projects, custom icons, 34 languages, encrypted archive export/share/import.
+A simple password notebook: projects, custom icons, 34 languages, encrypted archive save/import.
 
 ## 使用 Use
 
-- 网页版：打开 `index.html` 即可（手机浏览器也能打开）。
-- 安卓版：见 Releases 里的 APK。
-- Web: just open `index.html`. Android: see the APK in Releases.
+- 网页版在线打开：https://edward-help2.github.io/password-book/
+- 安卓版下载：见 Releases 里的 APK（安卓 8.0+，覆盖安装保留数据）。
+- Web: https://edward-help2.github.io/password-book/ Android: see the APK in Releases.
 
 ## 安全 Security
 
 - 数据只存在你自己的设备上，不联网上传。
-- 档案文件（.pbk）用你自己设的密码加密（AES-GCM），其他方式打开只会看到乱码；忘了密码无法恢复。
+- 档案文件（.pbk）保存到手机「下载」文件夹；档案密码在设置里自选（预设、每次现设或关闭），开启时用你自己设的密码加密（AES-GCM），其他方式打开只会看到乱码；忘了密码无法恢复。
 - Your data stays on your device. Archive files (.pbk) are encrypted with your own password (AES-GCM); there is no password recovery.
 
 ## 自定义图标 Custom icons
