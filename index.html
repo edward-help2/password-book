@@ -1481,7 +1481,7 @@ function renderSettings(){
  '<div class="pb-setcard"><h4>💾 '+t('saveArchive')+'</h4>'+
  '<p>'+t('saveDesc',{p:state.projects.length,n:total})+'</p>'+
  '<button class="pb-setbtn" id="setSave">'+t('saveFile')+'</button>'+
- '<button class="pb-setbtn ghost" id="setShare">'+t('shareFile')+'</button></div>'+
+ '</div>'+
  '<div class="pb-setcard"><h4>📥 '+t('importArchive')+'</h4>'+
  '<p>'+t('importDesc')+'</p>'+
  '<button class="pb-setbtn" id="setImport">'+t('importFile')+'</button>'+
@@ -1531,7 +1531,6 @@ function renderSettings(){
   b.onclick=function(){state.lang=b.dataset.lang;save();render();};
  });
  document.getElementById('setSave').onclick=downloadArchive;
- document.getElementById('setShare').onclick=shareArchive;
  document.getElementById('archivePwToggle').onclick=function(){
   state.archivePwEnabled=(state.archivePwEnabled===false)?true:false;
   save();render();
