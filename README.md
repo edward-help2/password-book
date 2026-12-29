@@ -33,9 +33,3 @@ Forks and pull requests are welcome. Direct pushes are not possible; merges need
 GPL-3.0：可以自由使用、修改和发布改良版，但改良版也必须以 GPL 开源。详见 `LICENSE`。
 
 GPL-3.0: use, modify and redistribute freely; derivative works must also be open source under GPL. See `LICENSE`.
-
-## 支持作者 Support
-
-如果这个软件对你有帮助，欢迎请作者喝杯咖啡 ☕
-
-If this app helps you, consider buying the author a coffee: https://ko-fi.com/edwardwaring
