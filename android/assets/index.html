@@ -1530,7 +1530,6 @@ function renderSettings(){
  '<div class="pb-ghrow"><input class="pb-input" id="ghUrl" placeholder="'+t('githubPh')+'" value="'+esc(state.githubUrl||'')+'">'+
  '<button class="pb-btn" id="ghSave">'+t('saveAddr')+'</button></div>'+
  (state.githubUrl?'<button class="pb-setbtn ghost" id="ghOpen" style="margin-top:10px">'+t('openRepo')+'</button>':'')+
- '<button class="pb-setbtn" id="kofiOpen" style="margin-top:10px">☕ 支持作者 Support (Ko-fi)</button>'+
  '</div>';
  attachHScroll(document.getElementById('langGrid'));
  document.getElementById('setBack').onclick=function(){if(history.length>1)history.back();else go('list');};
@@ -1655,7 +1654,6 @@ function renderSettings(){
  };
  var ghOpen=document.getElementById('ghOpen');
  if(ghOpen)ghOpen.onclick=function(){window.open(state.githubUrl,'_blank');};
- var kofiOpen=document.getElementById('kofiOpen');if(kofiOpen)kofiOpen.onclick=function(){window.open('https://ko-fi.com/edwardwaring','_blank');};
  var fileInput=document.getElementById('setFile');
  document.getElementById('setImport').onclick=function(){fileInput.click();};
  fileInput.onchange=function(){
